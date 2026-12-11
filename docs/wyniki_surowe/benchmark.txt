@@ -1,0 +1,13 @@
+# Benchmark REQ-04 — 2026-12-11 18:20
+Komenda: python -m commitseal scan --format json <katalog>  (proces CLI, 5 przebiegów)
+Dane: 2000 plików, 10239939 B (10.24 MB), seed 2026
+Wynik skanu: przeskanowane 2000, BLOCK 20, WARN 0, pominięte 0
+Czasy [s]: 1.273, 1.245, 1.250, 1.233, 1.236
+Mediana: 1.245 s   Maksimum: 1.273 s   Limit KA: 5.0 s
+REQ-04 (2000 plików / ~10 MB ≤ 5.0 s, mediana): PASS
+
+## Sprzęt i środowisko
+System: macOS-26.5.2-arm64-arm-64bit
+Architektura: arm64
+CPU: Apple M5 Pro (15 rdzeni logicznych)
+Python: 3.12.16 (CPython)

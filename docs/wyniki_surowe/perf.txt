@@ -1,4 +1,4 @@
-# python -m pytest -v -m perf --durations=0  (2026-12-11 18:13, Apple M5 Pro, Python 3.12.16)
+# python -m pytest -v -m perf --durations=0  (2026-12-11 18:20, Apple M5 Pro, Python 3.12.16, po poprawkach D-02/D-03)
 ============================= test session starts ==============================
 platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/valdemarhlybovych/Desktop/CommitSeal/.venv/bin/python
 hypothesis profile 'default'
@@ -6,7 +6,7 @@ rootdir: /Users/valdemarhlybovych/Desktop/CommitSeal
 configfile: pyproject.toml
 testpaths: tests
 plugins: hypothesis-6.173.0, cov-7.1.0
-collecting ... collected 316 items / 311 deselected / 5 selected
+collecting ... collected 334 items / 329 deselected / 5 selected
 
 tests/perf/test_perf.py::test_long_random_line_under_1s PASSED           [ 20%]
 tests/perf/test_perf.py::test_unclosed_password_line_under_1s PASSED     [ 40%]
@@ -15,11 +15,11 @@ tests/perf/test_perf.py::test_many_short_near_miss_tokens_under_1s PASSED [ 80%]
 tests/perf/test_perf.py::test_alternating_quotes_assignments_under_1s PASSED [100%]
 
 ============================== slowest durations ===============================
-0.10s call     tests/perf/test_perf.py::test_long_random_line_under_1s
-0.08s call     tests/perf/test_perf.py::test_single_huge_token_under_1s
+0.13s call     tests/perf/test_perf.py::test_single_huge_token_under_1s
+0.11s call     tests/perf/test_perf.py::test_long_random_line_under_1s
 0.05s call     tests/perf/test_perf.py::test_alternating_quotes_assignments_under_1s
 0.04s call     tests/perf/test_perf.py::test_many_short_near_miss_tokens_under_1s
 0.03s call     tests/perf/test_perf.py::test_unclosed_password_line_under_1s
 
 (10 durations < 0.005s hidden.  Use -vv to show these durations.)
-====================== 5 passed, 311 deselected in 0.84s =======================
+====================== 5 passed, 329 deselected in 0.89s =======================
