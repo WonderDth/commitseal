@@ -1,0 +1,1160 @@
+{
+  "seed": 2026,
+  "criteria": {
+    "recall_vendor_min": 1.0,
+    "recall_total_min": 0.95,
+    "fpr_max": 0.02
+  },
+  "corpus": {
+    "positives": 300,
+    "negatives": 1000,
+    "requirements_met": true
+  },
+  "confusion": {
+    "TP": 287,
+    "FP": 97,
+    "FN": 13,
+    "TN": 903
+  },
+  "metrics": {
+    "recall_total": 0.9567,
+    "recall_vendor": 1.0,
+    "precision": 0.7474,
+    "fpr": 0.097
+  },
+  "acceptance": {
+    "REQ-01": true,
+    "REQ-02": false
+  },
+  "per_category": [
+    {
+      "category": "AWS_ACCESS_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "AWS_ACCESS_KEY": 40
+      }
+    },
+    {
+      "category": "GITHUB_TOKEN",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "GITHUB_TOKEN": 40
+      }
+    },
+    {
+      "category": "SLACK_TOKEN",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "SLACK_TOKEN": 40
+      }
+    },
+    {
+      "category": "STRIPE_LIVE_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "STRIPE_LIVE_KEY": 40
+      }
+    },
+    {
+      "category": "PRIVATE_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "PRIVATE_KEY": 40
+      }
+    },
+    {
+      "category": "HASLO_W_PRZYPISANIU",
+      "positive": true,
+      "n": 50,
+      "detected": 37,
+      "rate": 0.74,
+      "rules": {
+        "GENERIC_ASSIGNMENT": 36,
+        "HIGH_ENTROPY": 1
+      }
+    },
+    {
+      "category": "TOKEN_WYSOKIEJ_ENTROPII",
+      "positive": true,
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "rules": {
+        "HIGH_ENTROPY": 50
+      }
+    },
+    {
+      "category": "git_sha",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "sha256",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "uuid",
+      "positive": false,
+      "n": 100,
+      "detected": 45,
+      "rate": 0.45,
+      "rules": {
+        "HIGH_ENTROPY": 45
+      }
+    },
+    {
+      "category": "integrity_sri",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "data_uri_base64",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "placeholdery",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "identyfikatory",
+      "positive": false,
+      "n": 100,
+      "detected": 15,
+      "rate": 0.15,
+      "rules": {
+        "HIGH_ENTROPY": 21
+      }
+    },
+    {
+      "category": "url",
+      "positive": false,
+      "n": 100,
+      "detected": 30,
+      "rate": 0.3,
+      "rules": {
+        "HIGH_ENTROPY": 30
+      }
+    },
+    {
+      "category": "polski_tekst",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "sciezki_plikow",
+      "positive": false,
+      "n": 100,
+      "detected": 7,
+      "rate": 0.07,
+      "rules": {
+        "HIGH_ENTROPY": 7
+      }
+    }
+  ],
+  "errors": {
+    "false_negatives": [
+      {
+        "id": "PASSWORD-7",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "gis4…(12 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-10",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "VjNx…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-12",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "7v4M…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-13",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "db_password = \"{v}\"",
+        "masked": "vBpQ…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-20",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "tSTr…(17 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-21",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "IvIt…(21 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-24",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "Qoa@…(22 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-29",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "db_password = \"{v}\"",
+        "masked": "j7yt…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-34",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "HSjH…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-35",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "9NPn…(12 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-36",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "r6pw…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-37",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "VexW…(22 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-45",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "!3kh…(11 znaków)",
+        "found_rules": []
+      }
+    ],
+    "false_positives": [
+      {
+        "id": "uuid-0",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.435
+      },
+      {
+        "id": "uuid-3",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.315
+      },
+      {
+        "id": "uuid-6",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.203
+      },
+      {
+        "id": "uuid-7",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.276
+      },
+      {
+        "id": "uuid-9",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.31
+      },
+      {
+        "id": "uuid-10",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.35
+      },
+      {
+        "id": "uuid-11",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.324
+      },
+      {
+        "id": "uuid-12",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.076
+      },
+      {
+        "id": "uuid-15",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.204
+      },
+      {
+        "id": "uuid-18",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.417
+      },
+      {
+        "id": "uuid-19",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.068
+      },
+      {
+        "id": "uuid-20",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.357
+      },
+      {
+        "id": "uuid-21",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.345
+      },
+      {
+        "id": "uuid-22",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.427
+      },
+      {
+        "id": "uuid-23",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.23
+      },
+      {
+        "id": "uuid-24",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.345
+      },
+      {
+        "id": "uuid-27",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.272
+      },
+      {
+        "id": "uuid-33",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.238
+      },
+      {
+        "id": "uuid-35",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.246
+      },
+      {
+        "id": "uuid-38",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.219
+      },
+      {
+        "id": "uuid-40",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.291
+      },
+      {
+        "id": "uuid-42",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.357
+      },
+      {
+        "id": "uuid-45",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.267
+      },
+      {
+        "id": "uuid-48",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.064
+      },
+      {
+        "id": "uuid-49",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.281
+      },
+      {
+        "id": "uuid-50",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.35
+      },
+      {
+        "id": "uuid-51",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.196
+      },
+      {
+        "id": "uuid-58",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.307
+      },
+      {
+        "id": "uuid-62",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.417
+      },
+      {
+        "id": "uuid-63",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.396
+      },
+      {
+        "id": "uuid-70",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.214
+      },
+      {
+        "id": "uuid-75",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.373
+      },
+      {
+        "id": "uuid-77",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.307
+      },
+      {
+        "id": "uuid-79",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.204
+      },
+      {
+        "id": "uuid-80",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.366
+      },
+      {
+        "id": "uuid-82",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.283
+      },
+      {
+        "id": "uuid-83",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.325
+      },
+      {
+        "id": "uuid-85",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.249
+      },
+      {
+        "id": "uuid-88",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.366
+      },
+      {
+        "id": "uuid-92",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.281
+      },
+      {
+        "id": "uuid-94",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.41
+      },
+      {
+        "id": "uuid-95",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.269
+      },
+      {
+        "id": "uuid-96",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.111
+      },
+      {
+        "id": "uuid-98",
+        "category": "uuid",
+        "template": "request_id={u}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "requ…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.228
+      },
+      {
+        "id": "uuid-99",
+        "category": "uuid",
+        "template": "GET /api/orders/{u}/items",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/api…(54 znaków)",
+        "token_length": 54,
+        "entropy": 4.435
+      },
+      {
+        "id": "identyfikatory-2",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/cli…(38 znaków)",
+        "token_length": 38,
+        "entropy": 4.04
+      },
+      {
+        "id": "identyfikatory-5",
+        "category": "identyfikatory",
+        "template": "class {pascal}(Base):",
+        "rule": "HIGH_ENTROPY",
+        "masked": "Numb…(27 znaków)",
+        "token_length": 27,
+        "entropy": 4.032
+      },
+      {
+        "id": "identyfikatory-35",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "item…(44 znaków)",
+        "token_length": 44,
+        "entropy": 4.028
+      },
+      {
+        "id": "identyfikatory-36",
+        "category": "identyfikatory",
+        "template": "class {pascal}(Base):",
+        "rule": "HIGH_ENTROPY",
+        "masked": "Requ…(46 znaków)",
+        "token_length": 46,
+        "entropy": 4.181
+      },
+      {
+        "id": "identyfikatory-37",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "item…(41 znaków)",
+        "token_length": 41,
+        "entropy": 4.022
+      },
+      {
+        "id": "identyfikatory-38",
+        "category": "identyfikatory",
+        "template": "class {pascal}(Base):",
+        "rule": "HIGH_ENTROPY",
+        "masked": "Mont…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.082
+      },
+      {
+        "id": "identyfikatory-44",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "conf…(41 znaków)",
+        "token_length": 41,
+        "entropy": 4.113
+      },
+      {
+        "id": "identyfikatory-49",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/acc…(49 znaków)",
+        "token_length": 49,
+        "entropy": 4.01
+      },
+      {
+        "id": "identyfikatory-53",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/upl…(24 znaków)",
+        "token_length": 24,
+        "entropy": 4.022
+      },
+      {
+        "id": "identyfikatory-58",
+        "category": "identyfikatory",
+        "template": "return {camel}({snake})",
+        "rule": "HIGH_ENTROPY",
+        "masked": "mont…(42 znaków)",
+        "token_length": 42,
+        "entropy": 4.106
+      },
+      {
+        "id": "identyfikatory-64",
+        "category": "identyfikatory",
+        "template": "class {pascal}(Base):",
+        "rule": "HIGH_ENTROPY",
+        "masked": "Upda…(39 znaków)",
+        "token_length": 39,
+        "entropy": 4.234
+      },
+      {
+        "id": "identyfikatory-81",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "inde…(25 znaków)",
+        "token_length": 25,
+        "entropy": 4.023
+      },
+      {
+        "id": "identyfikatory-83",
+        "category": "identyfikatory",
+        "template": "{scream} = 30",
+        "rule": "HIGH_ENTROPY",
+        "masked": "BILL…(48 znaków)",
+        "token_length": 48,
+        "entropy": 4.001
+      },
+      {
+        "id": "identyfikatory-84",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "sess…(38 znaków)",
+        "token_length": 38,
+        "entropy": 4.076
+      },
+      {
+        "id": "identyfikatory-99",
+        "category": "identyfikatory",
+        "template": "const {camel} = require('./{camel}');",
+        "rule": "HIGH_ENTROPY",
+        "masked": "hand…(37 znaków)",
+        "token_length": 37,
+        "entropy": 4.003
+      },
+      {
+        "id": "url-0",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(46 znaków)",
+        "token_length": 46,
+        "entropy": 4.04
+      },
+      {
+        "id": "url-1",
+        "category": "url",
+        "template": "<a href=\"{url}\">link</a>",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(32 znaków)",
+        "token_length": 32,
+        "entropy": 4.062
+      },
+      {
+        "id": "url-3",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/d…(37 znaków)",
+        "token_length": 37,
+        "entropy": 4.024
+      },
+      {
+        "id": "url-9",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/s…(44 znaków)",
+        "token_length": 44,
+        "entropy": 4.073
+      },
+      {
+        "id": "url-23",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(46 znaków)",
+        "token_length": 46,
+        "entropy": 4.032
+      },
+      {
+        "id": "url-25",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(47 znaków)",
+        "token_length": 47,
+        "entropy": 4.048
+      },
+      {
+        "id": "url-28",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/i…(32 znaków)",
+        "token_length": 32,
+        "entropy": 4.164
+      },
+      {
+        "id": "url-34",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/m…(45 znaków)",
+        "token_length": 45,
+        "entropy": 4.136
+      },
+      {
+        "id": "url-49",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(32 znaków)",
+        "token_length": 32,
+        "entropy": 4.015
+      },
+      {
+        "id": "url-51",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(44 znaków)",
+        "token_length": 44,
+        "entropy": 4.075
+      },
+      {
+        "id": "url-52",
+        "category": "url",
+        "template": "<a href=\"{url}\">link</a>",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/c…(38 znaków)",
+        "token_length": 38,
+        "entropy": 4.021
+      },
+      {
+        "id": "url-56",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(42 znaków)",
+        "token_length": 42,
+        "entropy": 4.124
+      },
+      {
+        "id": "url-57",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.082
+      },
+      {
+        "id": "url-59",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(28 znaków)",
+        "token_length": 28,
+        "entropy": 4.066
+      },
+      {
+        "id": "url-60",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(42 znaków)",
+        "token_length": 42,
+        "entropy": 4.27
+      },
+      {
+        "id": "url-61",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(44 znaków)",
+        "token_length": 44,
+        "entropy": 4.181
+      },
+      {
+        "id": "url-62",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/d…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.082
+      },
+      {
+        "id": "url-64",
+        "category": "url",
+        "template": "<a href=\"{url}\">link</a>",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/s…(45 znaków)",
+        "token_length": 45,
+        "entropy": 4.1
+      },
+      {
+        "id": "url-67",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(39 znaków)",
+        "token_length": 39,
+        "entropy": 4.302
+      },
+      {
+        "id": "url-72",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "pl/n…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.082
+      },
+      {
+        "id": "url-73",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(41 znaków)",
+        "token_length": 41,
+        "entropy": 4.076
+      },
+      {
+        "id": "url-75",
+        "category": "url",
+        "template": "<a href=\"{url}\">link</a>",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(39 znaków)",
+        "token_length": 39,
+        "entropy": 4.08
+      },
+      {
+        "id": "url-77",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.015
+      },
+      {
+        "id": "url-79",
+        "category": "url",
+        "template": "Dokumentacja: {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(33 znaków)",
+        "token_length": 33,
+        "entropy": 4.087
+      },
+      {
+        "id": "url-88",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(42 znaków)",
+        "token_length": 42,
+        "entropy": 4.053
+      },
+      {
+        "id": "url-89",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(43 znaków)",
+        "token_length": 43,
+        "entropy": 4.015
+      },
+      {
+        "id": "url-93",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(25 znaków)",
+        "token_length": 25,
+        "entropy": 4.134
+      },
+      {
+        "id": "url-94",
+        "category": "url",
+        "template": "url = \"{url}\"",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(49 znaków)",
+        "token_length": 49,
+        "entropy": 4.108
+      },
+      {
+        "id": "url-95",
+        "category": "url",
+        "template": "curl {url}",
+        "rule": "HIGH_ENTROPY",
+        "masked": "com/…(46 znaków)",
+        "token_length": 46,
+        "entropy": 4.042
+      },
+      {
+        "id": "url-97",
+        "category": "url",
+        "template": "<a href=\"{url}\">link</a>",
+        "rule": "HIGH_ENTROPY",
+        "masked": "org/…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.057
+      },
+      {
+        "id": "sciezki_plikow-19",
+        "category": "sciezki_plikow",
+        "template": "src/{a}/{b}/{c}_{d}.ts",
+        "rule": "HIGH_ENTROPY",
+        "masked": "src/…(32 znaków)",
+        "token_length": 32,
+        "entropy": 4.004
+      },
+      {
+        "id": "sciezki_plikow-40",
+        "category": "sciezki_plikow",
+        "template": "/usr/local/lib/python3.12/site-packages/{a}/{b}.py",
+        "rule": "HIGH_ENTROPY",
+        "masked": "12/s…(32 znaków)",
+        "token_length": 32,
+        "entropy": 4.093
+      },
+      {
+        "id": "sciezki_plikow-42",
+        "category": "sciezki_plikow",
+        "template": "/usr/local/lib/python3.12/site-packages/{a}/{b}.py",
+        "rule": "HIGH_ENTROPY",
+        "masked": "12/s…(30 znaków)",
+        "token_length": 30,
+        "entropy": 4.073
+      },
+      {
+        "id": "sciezki_plikow-57",
+        "category": "sciezki_plikow",
+        "template": "src/{a}/{b}/{c}_{d}.ts",
+        "rule": "HIGH_ENTROPY",
+        "masked": "src/…(29 znaków)",
+        "token_length": 29,
+        "entropy": 4.021
+      },
+      {
+        "id": "sciezki_plikow-66",
+        "category": "sciezki_plikow",
+        "template": "open('/var/log/{a}/{b}-{c}.log')",
+        "rule": "HIGH_ENTROPY",
+        "masked": "/var…(29 znaków)",
+        "token_length": 29,
+        "entropy": 4.073
+      },
+      {
+        "id": "sciezki_plikow-91",
+        "category": "sciezki_plikow",
+        "template": "/usr/local/lib/python3.12/site-packages/{a}/{b}.py",
+        "rule": "HIGH_ENTROPY",
+        "masked": "12/s…(29 znaków)",
+        "token_length": 29,
+        "entropy": 4.004
+      },
+      {
+        "id": "sciezki_plikow-92",
+        "category": "sciezki_plikow",
+        "template": "/usr/local/lib/python3.12/site-packages/{a}/{b}.py",
+        "rule": "HIGH_ENTROPY",
+        "masked": "12/s…(31 znaków)",
+        "token_length": 31,
+        "entropy": 4.015
+      }
+    ]
+  }
+}
