@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COPIED = ("commitseal", "tests", "pyproject.toml")
+COPIED = ("commitseal", "tests", "features", "pyproject.toml")
 PYTEST_ARGS = ["-m", "pytest", "-x", "-q", "-m", "not perf", "-p", "no:cacheprovider", "-rf"]
 TIMEOUT_S = 300
 MIN_SCORE = 0.80
