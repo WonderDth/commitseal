@@ -29,7 +29,7 @@ Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helper
 | TC-14 | REQ-05 / R6 | system | zgadywanie błędów (monkeypatch) | `tests/unit/test_cli.py::test_internal_error_exit_code_2` | do uzupełnienia |
 | TC-15 | REQ-05 / R6 | system | EP | `tests/unit/test_cli.py::test_invalid_env_config_exit_code_2` | do uzupełnienia |
 | TC-16 | REQ-06 / R3 | system | EP | `tests/unit/test_cli.py::test_finding_message_format` | do uzupełnienia |
-| TC-17 | REQ-01 / R4 | integration | EP | `tests/integration/test_git_staged.py::test_index_vs_working_tree` | do uzupełnienia |
+| TC-17 | REQ-01 / R4 | integration | EP | `tests/integration/test_git_staged.py::test_index_vs_working_tree` (b), `test_index_vs_working_tree_clean_index_dirty_disk` (a) | do uzupełnienia |
 | TC-18 | REQ-01, REQ-05 / R4, R6 | E2E | scenariusz | `tests/integration/test_e2e_hook.py::test_commit_blocked_by_hook` | do uzupełnienia |
 | TC-19 | REQ-03 / R2 | property | testy własności | `tests/property/test_properties.py::test_mask_never_reveals_tail` | do uzupełnienia |
 | TC-20 | REQ-04 / R5 | perf | BVA (patologia) | `tests/perf/test_perf.py::test_unclosed_password_line_under_1s` | do uzupełnienia |

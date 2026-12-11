@@ -95,6 +95,14 @@ flowchart TD
 | `python -m commitseal scan --staged` | Skan treści z indeksu Git (hook) | 0 / 1 / 2 |
 | `python -m commitseal baseline accept <fingerprint> --reason "…" [ŚCIEŻKI...]` | Akceptuje znalezisko z bieżącego skanu | 0; brak uzasadnienia / nieznany fingerprint → 2 |
 | `python -m commitseal baseline audit [ŚCIEŻKI...]` | Wypisuje wpisy NIEAKTUALNE | 0 (raport informacyjny) |
+| `python -m commitseal install-hook [--force]` | Tworzy `.git/hooks/pre-commit` (chmod +x) | 0; hook istnieje bez `--force` / brak repo → 2 |
+
+**Hook `pre-commit`** (`install-hook`) to skrypt `#!/bin/sh` z jedną komendą `python3 -m commitseal scan --staged`.
+Wymaga, by `python3` w `PATH` podczas commita był Pythonem 3.11+ z dostępnym pakietem `commitseal`
+(np. aktywne `.venv` z `pip install -e .`). Jeśli tak nie jest (np. systemowy Python 3.9 na macOS),
+interpreter kończy się błędem → kod ≠ 0 → **commit zablokowany** (fail-closed, nie fail-open).
+Istniejący hook nie jest nadpisywany bez `--force`; katalog hooków ustalany przez
+`git rev-parse --git-path hooks` (działa też dla worktree i `core.hooksPath`).
 
 Decyzje doprecyzowane podczas implementacji:
 
