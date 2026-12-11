@@ -1,3 +1,11 @@
-# python -m commitseal scan .  na czystym klonie repozytorium (commit 2217943, 2026-12-11 18:32)
-CommitSeal: plików przeskanowanych 67, BLOCK 0, WARN 0, IGNORE 6 (znane z baseline: 0), pominiętych 0. Wynik: OK
+# python -m commitseal scan .  na czystym klonie repozytorium (commit 2dc498a, 2026-12-11 18:40)
+Ostrzeżenia (WARN):
+docs/wyniki_surowe/mutanty_finalny.md:11:185  [HIGH_ENTROPY]  TD2-…(32 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept ae1e2d54e6a693f5 --reason "<uzasadnienie>"
+docs/wyniki_surowe/mutanty_finalny.md:21:189  [HIGH_ENTROPY]  TD5-…(34 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept e622f03d8842ff23 --reason "<uzasadnienie>"
+docs/wyniki_surowe/pytest_pelny.txt:12:80  [HIGH_ENTROPY]  TD2-…(32 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept ae1e2d54e6a693f5 --reason "<uzasadnienie>"
+docs/wyniki_surowe/pytest_pelny.txt:15:80  [HIGH_ENTROPY]  TD5-…(34 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept e622f03d8842ff23 --reason "<uzasadnienie>"
+docs/wyniki_surowe/pytest_pelny.txt:250:61  [HIGH_ENTROPY]  AWS_…(30 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept c211e11263d94ad0 --reason "<uzasadnienie>"
+docs/wyniki_surowe/pytest_pelny.txt:253:61  [HIGH_ENTROPY]  STRI…(31 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept d53babbdea7cacec --reason "<uzasadnienie>"
+docs/wyniki_surowe/pytest_pelny.txt:255:61  [HIGH_ENTROPY]  AWS_…(31 znaków)  → przenieś wartość do zmiennej środowiskowej; jeśli to nie sekret: dopisz komentarz commitseal:ignore albo python -m commitseal baseline accept 86f907ef7a36e593 --reason "<uzasadnienie>"
+CommitSeal: plików przeskanowanych 79, BLOCK 0, WARN 7, IGNORE 7 (znane z baseline: 0), pominiętych 0. Wynik: OK
 kod wyjścia: 0
