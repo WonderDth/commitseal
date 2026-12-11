@@ -6,8 +6,10 @@ from commitseal.filters import (
     contains_data_uri,
     is_excluded_token,
     is_placeholder,
+    looks_like_words,
     split_known_formats,
 )
+from commitseal.entropy import shannon_entropy
 from commitseal.scanner import scan_text
 from tests.helpers import fake_secrets as fs
 
@@ -101,6 +103,50 @@ def test_split_known_formats_offsets(rng):
     token = f"abc/{uuid}/defgh"
     # Act / Assert
     assert split_known_formats(token) == [(0, "abc"), (len(token) - 5, "defgh")]
+
+
+# Literalne identyfikatory/ścieżki — nie są sekretami; każdy ma entropię ≥ 4.0 bit/znak.
+WORD_TOKENS = [
+    "/clientRequestRegionCacheHandlerReport",
+    "BILLING_NUMBER_BUFFER_VALIDATE_USER_CACHE_UPDATE",
+    "com/billing/shipping/retry/45775",
+    "12/site-packages/download/worker",
+    "/accountCustomerSessionReaderHandlerInvoiceRender",
+]
+
+
+@pytest.mark.parametrize("token", WORD_TOKENS)
+def test_word_built_token_is_not_reported(token):
+    # Arrange — D-03: bez filtra te tokeny przekraczały próg entropii
+    assert shannon_entropy(token) >= 4.0
+    # Act
+    rule_ids = _rule_ids(f"value = {token}")
+    # Assert
+    assert looks_like_words(token) is True
+    assert "HIGH_ENTROPY" not in rule_ids
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [
+        ("abcdEfgh", False),     # śr. długość słowa 4.0 — poniżej progu
+        ("abcdEfghi", True),     # śr. 4.5 — na granicy
+        ("abcdeFghij", True),    # śr. 5.0 — powyżej
+        ("1234/5678", False),    # brak liter
+    ],
+)
+def test_looks_like_words_boundary(token, expected):
+    # Act / Assert
+    assert looks_like_words(token) is expected
+
+
+def test_random_mixed_case_tokens_are_rarely_word_like(rng):
+    # Arrange — 2000 losowych tokenów alfanumerycznych długości 20–64
+    tokens = [fs.random_password(rng, rng.randint(20, 64)) for _ in range(2000)]
+    # Act
+    word_like = sum(looks_like_words(t) for t in tokens)
+    # Assert — koszt filtra dla losowych kluczy mieszanych liter: ≤ 0,5%
+    assert word_like / len(tokens) <= 0.005
 
 
 def test_random_token_is_not_excluded(rng):

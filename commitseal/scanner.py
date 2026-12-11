@@ -20,6 +20,7 @@ from commitseal.filters import (
     contains_data_uri,
     is_excluded_token,
     is_placeholder,
+    looks_like_words,
     split_known_formats,
 )
 from commitseal.masking import mask_secret
@@ -124,7 +125,7 @@ def _entropy_matches(
 
 
 def _is_entropy_candidate(fragment: str, threshold: float) -> bool:
-    if is_excluded_token(fragment):
+    if is_excluded_token(fragment) or looks_like_words(fragment):
         return False
     return is_high_entropy(shannon_entropy(fragment), len(fragment), threshold)
 

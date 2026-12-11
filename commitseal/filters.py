@@ -6,6 +6,8 @@
 
 import re
 
+from commitseal.config import WORD_LIKE_MIN_AVG_PART
+
 _HEX = re.compile(r"[0-9a-fA-F]+")
 _UUID_PATTERN = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 _UUID = re.compile(_UUID_PATTERN)
@@ -56,6 +58,24 @@ def split_known_formats(token: str) -> list[tuple[int, str]]:
 def _strip_edges(offset: int, text: str) -> tuple[int, str]:
     stripped = text.lstrip(_CUT_EDGE_CHARS)
     return offset + len(text) - len(stripped), stripped.rstrip(_CUT_EDGE_CHARS)
+
+
+# „Słowo” w tokenie: Wielka+małe (Revenue), same małe (user) albo blok wielkich (HTTP, MAX).
+_WORD_PART = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
+
+
+def looks_like_words(token: str) -> bool:
+    """Czy token jest zbudowany ze słów (camelCase, snake_case, segmenty URL/ścieżki).
+
+    Losowy klucz ma litery w krótkich, przypadkowych kawałkach (śr. ~2 znaki), a identyfikator
+    czy ścieżka — w długich słowach. Entropia per znak tego nie widzi: długi identyfikator
+    z wieloma różnymi literami ma H ≈ 4.0–4.4 (fałszywe alarmy w przebiegu 1 korpusu, D-03).
+    Koszt (FN): losowe sekrety z samych małych liter i cyfr bywają uznane za „słowa”.
+    """
+    parts = _WORD_PART.findall(token)
+    if not parts:
+        return False
+    return sum(map(len, parts)) / len(parts) >= WORD_LIKE_MIN_AVG_PART
 
 
 def contains_data_uri(line: str) -> bool:

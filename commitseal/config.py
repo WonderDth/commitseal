@@ -10,6 +10,8 @@ from commitseal.errors import ConfigError
 ENTROPY_THRESHOLD = 4.0          # bit/znak
 ENTROPY_PRECISION = 6            # miejsca po przecinku przy porównaniu (float na granicy)
 MIN_ENTROPY_TOKEN_LENGTH = 20    # krótsze tokeny nie są oceniane
+WORD_LIKE_MIN_AVG_PART = 4.5     # średnia długość „słowa” w tokenie, od której token uznajemy
+                                 # za zbudowany ze słów (identyfikator, URL, ścieżka) — F3, D-03
 
 # F1 — reguła GENERIC_ASSIGNMENT
 GENERIC_MIN_VALUE_LENGTH = 8
