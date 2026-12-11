@@ -14,7 +14,7 @@ Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helper
 | ID | REQ / RISK | Poziom | Technika | Test pytest (docelowy) | Status |
 |---|---|---|---|---|---|
 | TC-01 | REQ-01 / R1 | unit | EP | `tests/unit/test_rules.py::test_vendor_rule_detects_valid_example` | do uzupełnienia |
-| TC-02 | REQ-01 / R1 | unit | BVA, EP | `tests/unit/test_rules.py::test_vendor_rule_rejects_invalid_variants` | do uzupełnienia |
+| TC-02 | REQ-01 / R1 | unit | BVA, EP | `tests/unit/test_rules.py::test_vendor_rule_invalid_variants`, `test_vendor_rule_one_char_too_long` | do uzupełnienia |
 | TC-03 | REQ-01, REQ-02 / R3 | unit | BVA | `tests/unit/test_entropy.py::test_is_high_entropy_boundaries` | do uzupełnienia |
 | TC-04 | REQ-02 / R3 | unit | EP | `tests/unit/test_filters.py::test_high_entropy_exclusions` | do uzupełnienia |
 | TC-05 | REQ-02 / R3 | unit | EP | `tests/unit/test_filters.py::test_generic_placeholders_not_reported` | do uzupełnienia |
@@ -45,8 +45,8 @@ Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helper
 | Cel | Każda z 5 reguł DOSTAWCA wykrywa poprawny przykład |
 | Warunki wstępne | Moduł `rules.py`, generator `fake_secrets` |
 | Dane | Po jednym wygenerowanym przykładzie: `AWS_ACCESS_KEY`, `GITHUB_TOKEN`, `SLACK_TOKEN`, `STRIPE_LIVE_KEY`, `PRIVATE_KEY` (nagłówek) |
-| Kroki | 1. Wstaw przykład w linię kodu (`x = <klucz>`). 2. Wywołaj `scan_text`. |
-| Oczekiwane | Dokładnie jedno znalezisko z poprawnym `rule_id`, linia 1, kolumna = pozycja klucza + 1 |
+| Kroki | 1. Wstaw przykład w linię kodu (`value = <klucz>`). 2. Dopasuj wzorzec reguły. |
+| Oczekiwane | Dopasowanie równe dokładnie całemu kluczowi; dodatkowo wszystkie warianty prefiksów (ASIA, gh[pousr]_, xox[abprs]-, rk_live_, typy PEM). Numer linii i kolumny weryfikuje `test_scanner.py::test_line_and_column_are_one_based` |
 | Rzeczywiste | do uzupełnienia |
 | Status | do uzupełnienia |
 
@@ -59,7 +59,7 @@ Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helper
 | Warunki wstępne | jak TC-01 |
 | Dane | Dla każdej reguły: klucz o 1 znak za krótki; małe litery tam, gdzie regex wymaga dużych (AWS); klucz osadzony w dłuższym słowie (np. litera przed prefiksem); klucz o 1 znak za długi |
 | Kroki | `scan_text` dla każdej linii |
-| Oczekiwane | Za krótki / małe litery / osadzony → brak znaleziska reguły DOSTAWCA; za długi → zachowanie zgodne z regexem (dla wzorców z `\b` na końcu i stałą długością — brak dopasowania), opisane w docstringu testu |
+| Oczekiwane | Za krótki / zła wielkość liter / osadzony → brak dopasowania; wyjątek: nagłówek PEM nie ma `\b`, więc jest wykrywany także wewnątrz tekstu (pożądane). Za długi o 1 znak: AWS i GitHub (stała długość + `\b`) → brak dopasowania; Slack i Stripe (długość „co najmniej”) → dopasowanie |
 | Rzeczywiste | do uzupełnienia |
 | Status | do uzupełnienia |
 
