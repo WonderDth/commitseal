@@ -1,0 +1,278 @@
+{
+  "seed": 2026,
+  "criteria": {
+    "recall_vendor_min": 1.0,
+    "recall_total_min": 0.95,
+    "fpr_max": 0.02
+  },
+  "corpus": {
+    "positives": 300,
+    "negatives": 1000,
+    "requirements_met": true
+  },
+  "confusion": {
+    "TP": 287,
+    "FP": 0,
+    "FN": 13,
+    "TN": 1000
+  },
+  "metrics": {
+    "recall_total": 0.9567,
+    "recall_vendor": 1.0,
+    "precision": 1.0,
+    "fpr": 0.0
+  },
+  "acceptance": {
+    "REQ-01": true,
+    "REQ-02": true
+  },
+  "per_category": [
+    {
+      "category": "AWS_ACCESS_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "AWS_ACCESS_KEY": 40
+      }
+    },
+    {
+      "category": "GITHUB_TOKEN",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "GITHUB_TOKEN": 40
+      }
+    },
+    {
+      "category": "SLACK_TOKEN",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "SLACK_TOKEN": 40
+      }
+    },
+    {
+      "category": "STRIPE_LIVE_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "STRIPE_LIVE_KEY": 40
+      }
+    },
+    {
+      "category": "PRIVATE_KEY",
+      "positive": true,
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "rules": {
+        "PRIVATE_KEY": 40
+      }
+    },
+    {
+      "category": "HASLO_W_PRZYPISANIU",
+      "positive": true,
+      "n": 50,
+      "detected": 37,
+      "rate": 0.74,
+      "rules": {
+        "GENERIC_ASSIGNMENT": 36,
+        "HIGH_ENTROPY": 1
+      }
+    },
+    {
+      "category": "TOKEN_WYSOKIEJ_ENTROPII",
+      "positive": true,
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "rules": {
+        "HIGH_ENTROPY": 50
+      }
+    },
+    {
+      "category": "git_sha",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "sha256",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "uuid",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "integrity_sri",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "data_uri_base64",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "placeholdery",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "identyfikatory",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "url",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "polski_tekst",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    },
+    {
+      "category": "sciezki_plikow",
+      "positive": false,
+      "n": 100,
+      "detected": 0,
+      "rate": 0.0,
+      "rules": {}
+    }
+  ],
+  "errors": {
+    "false_negatives": [
+      {
+        "id": "PASSWORD-7",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "gis4…(12 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-10",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "VjNx…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-12",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "7v4M…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-13",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "db_password = \"{v}\"",
+        "masked": "vBpQ…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-20",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "tSTr…(17 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-21",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "IvIt…(21 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-24",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "Qoa@…(22 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-29",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "db_password = \"{v}\"",
+        "masked": "j7yt…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-34",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "HSjH…(24 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-35",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "9NPn…(12 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-36",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "SMTP_PASSWORD: \"{v}\"",
+        "masked": "r6pw…(16 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-37",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "\"password\": \"{v}\"",
+        "masked": "VexW…(22 znaków)",
+        "found_rules": []
+      },
+      {
+        "id": "PASSWORD-45",
+        "category": "HASLO_W_PRZYPISANIU",
+        "template": "DB_PASSWORD=\"{v}\"",
+        "masked": "!3kh…(11 znaków)",
+        "found_rules": []
+      }
+    ],
+    "false_positives": []
+  }
+}
