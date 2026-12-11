@@ -9,6 +9,15 @@ CommitSeal to narzędzie CLI w Pythonie, które blokuje commit w Git, jeśli w z
 znajduje się sekret (klucz API, token, klucz prywatny, hasło wpisane w kod). Działa jako hook
 `pre-commit` oraz jako krok w CI.
 
+> **Zastrzeżenia**
+> - To **narzędzie demonstracyjne** przygotowane na potrzeby projektu z zarządzania jakością.
+>   **Nie zastępuje profesjonalnych skanerów sekretów** ani skanowania po stronie platformy (np. GitHub
+>   secret scanning / push protection). Obsługuje tylko 7 reguł opisanych w sekcji 1.4.
+> - Nie skanuje historii Gita i nie weryfikuje kluczy u dostawców (sekcja 5.1 — poza zakresem).
+> - **Nie wszystko jest testowane w CI:** testy wydajności (marker `perf`) uruchamiamy tylko lokalnie,
+>   bo współdzielone runnery CI dają niestabilne czasy (testy flaky).
+> - Wszystkie „klucze” w testach są fałszywe i generowane w runtime — w repozytorium nie ma prawdziwych sekretów.
+
 ## Spis treści
 
 1. [Opis systemu](#1-opis-systemu)
@@ -324,14 +333,14 @@ Szczegółowe przypadki testowe: [`docs/przypadki_testowe.md`](docs/przypadki_te
 | Determinizm | Stałe seedy (korpus: 2026), wstrzykiwana data w baseline | Powtarzalne wyniki; brak testów flaky |
 | Repozytoria Git | Tymczasowe w `tmp_path` (`git init`, lokalne `user.name/email`) | Izolacja od repozytorium projektu i konfiguracji użytkownika |
 | Środowisko lokalne | macOS, Python 3.12 w `.venv` | Środowisko autora |
-| CI | GitHub Actions: `ubuntu-latest` (3.11, 3.12), `macos-latest` (3.12) | REQ-08; testy `perf` poza CI — współdzielone runnery dają niestabilne czasy (flaky) |
+| CI | GitHub Actions, plik `.github/workflows/tests.yml`, wyzwalany `on: [push, pull_request]`: checkout → setup-python → `requirements.txt` + `requirements-optional.txt` → kroki jakości; `ubuntu-latest` (3.11, 3.12), `macos-latest` (3.12) | REQ-08; testy `perf` poza CI — współdzielone runnery dają niestabilne czasy (flaky) |
 
 ### 5.6 Kryteria wejścia i wyjścia
 
 | | Kryteria |
 |---|---|
 | **ENTRY** | Specyfikacja F1–F10 i wymagania REQ-01..08 zatwierdzone (ten dokument); środowisko `.venv` z `requirements.txt`; generator fałszywych sekretów gotowy przed testami reguł |
-| **EXIT** | Wszystkie KA REQ-01..08 ocenione (PASS/FAIL z dowodem w `docs/wyniki_surowe/`); `pytest -m "not perf"` zielone; brak otwartych defektów krytycznych w dzienniku defektów; ryzyka resztkowe opisane |
+| **EXIT** | Wszystkie KA REQ-01..08 ocenione (PASS/FAIL z dowodem w `docs/wyniki_surowe/`); `python -m pytest -v -m "not perf"` zielone; brak otwartych defektów krytycznych w dzienniku defektów; ryzyka resztkowe opisane |
 
 ### 5.7 Smoke / sanity / regression
 
@@ -339,7 +348,7 @@ Szczegółowe przypadki testowe: [`docs/przypadki_testowe.md`](docs/przypadki_te
 |---|---|---|
 | Smoke | Import pakietu, `python -m commitseal scan` na czystym pliku → 0, na pliku z fałszywym kluczem → 1 | Po każdej większej zmianie |
 | Sanity | Testy modułu, którego dotyczyła poprawka (np. tylko `test_masking.py` po zmianie maskowania) | Po poprawce defektu |
-| Regression | Pełny `pytest -m "not perf"` | Przed każdym commitem i w CI przy każdym pushu |
+| Regression | Pełny `python -m pytest -v -m "not perf"` | Przed każdym commitem i w CI przy każdym pushu |
 
 ### 5.8 Raportowanie i decyzja GO / NO-GO
 
@@ -351,7 +360,7 @@ Szczegółowe przypadki testowe: [`docs/przypadki_testowe.md`](docs/przypadki_te
 
 ### 5.9 Definition of Done (zmiany w kodzie)
 
-Testy napisane (gdzie naturalne — najpierw RED), `pytest -m "not perf"` zielone, `ruff check .` = 0 błędów,
+Testy napisane (gdzie naturalne — najpierw RED), `python -m pytest -v -m "not perf"` zielone, `ruff check .` = 0 błędów,
 brak dosłownych sekretów, mały commit w konwencji Conventional Commits.
 
 ### 5.10 Planowana śledzalność RISK → REQ → TEST
