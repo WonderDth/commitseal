@@ -175,7 +175,7 @@ Pełny plan: [docs/plan_testow.md](docs/plan_testow.md) · 21 przypadków (forma
 | Benchmark (10,24 MB, 2000 plików) | mediana 1,253 s |
 | Mutanty | 20/22 → **22/22** (dopisane testy dla M16, M17) |
 | Pokrycie gałęzi / Ruff / Bandit | 97% / 0 / 0 |
-| Dogfooding na czystym klonie | BLOCK 0, WARN 0 → kod 0 |
+| Dogfooding na czystym klonie | BLOCK 0, WARN 7 (identyfikatory testów w surowych logach) → kod 0 |
 
 **Kryteria akceptacji** (dowody w [docs/wyniki_surowe/](docs/wyniki_surowe/)):
 

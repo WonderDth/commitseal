@@ -15,6 +15,6 @@
 | R8 — `--no-verify` | — | krok dogfooding w `tests.yml` | **Częściowo** — skan w CI skonfigurowany (lokalnie kod 0), CI jeszcze nieuruchomione; ta sama logika = brak różnorodności |
 | R9 — pliki > 1 MiB | — | TC-08, TC-09 | **PASS** — pominięcie z ostrzeżeniem `SKIPPED_TOO_LARGE` |
 | R10 — sekret w baseline | REQ-03 | TC-12, TC-13; mutanty M11, M19 | **PASS** — plik zawiera tylko fingerprint |
-| R11 — fałszywe klucze w repo | — | dogfooding na czystym klonie | **PASS** — BLOCK 0, WARN 0 |
+| R11 — fałszywe klucze w repo | — | dogfooding na czystym klonie | **PASS** — BLOCK 0 (WARN 7: fałszywe alarmy na identyfikatorach testów w `wyniki_surowe/`) |
 | R12 — kodowanie / CRLF / BOM | REQ-08 | TC-10 | **PASS** — poprawne linie i kolumny |
 | R13 — zakres vs termin | — | plan etapów (historia commitów) | **PASS** — etapy 0–8 zrealizowane |
