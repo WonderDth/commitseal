@@ -43,7 +43,7 @@ def secret_line(ctx, typ):
     if typ == "DOSTAWCA":
         ctx["line"] = f"KEY = {fs.aws_access_key(rng)}"
     else:
-        ctx["line"] = f'password = "{fs.random_password(rng, 12)}"'
+        ctx["line"] = f'password = "{fs.random_password(rng, 12)}"'  # commitseal:ignore
 
 
 @given(parsers.parse('znacznik commitseal:ignore w linii: "{znacznik}"'))
