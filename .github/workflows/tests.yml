@@ -1,0 +1,51 @@
+# CI CommitSeal — układ jak w repozytorium z zajęć (TaxLab):
+# checkout → setup-python → instalacja requirements → kroki jakości.
+# Testy wydajności (marker perf) celowo NIE są uruchamiane w CI: współdzielone runnery
+# dają niestabilne czasy, więc progi czasowe byłyby źródłem testów flaky.
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Instalacja zależności
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-optional.txt
+
+      # Przed testami: pytest i Hypothesis tworzą katalogi cache, które nie należą do repozytorium.
+      - name: Dogfooding — CommitSeal skanuje własne repozytorium (oczekiwany kod 0)
+        run: python -m commitseal scan .
+
+      - name: Ruff (lint, złożoność C901 ≤ 10)
+        run: ruff check .
+
+      - name: Bandit (SAST)
+        run: bandit -r commitseal -q
+
+      - name: Testy (bez perf) z pokryciem gałęzi
+        run: python -m pytest -v -m "not perf" --cov=commitseal --cov-branch --cov-report=term-missing
+
+      - name: Ewaluacja korpusu (REQ-01, REQ-02)
+        run: python scripts/ewaluacja_korpusu.py --check
