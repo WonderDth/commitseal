@@ -1,13 +1,12 @@
-"""Punkt wejścia: python -m commitseal (CLI powstaje w ETAPIE 3)."""
+"""Punkt wejścia: python -m commitseal."""
 
 import sys
 
-
-def main() -> int:
-    """Tymczasowy szkielet — brak zaimplementowanych komend."""
-    print("CommitSeal: szkielet projektu, CLI w przygotowaniu.", file=sys.stderr)
-    return 2
-
+from commitseal.cli import main
 
 if __name__ == "__main__":
+    # Polskie znaki i „…” nie mogą wywołać błędu kodowania na terminalu bez UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     sys.exit(main())

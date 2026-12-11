@@ -1,9 +1,10 @@
-"""Konfiguracja: wszystkie stałe domyślne w jednym miejscu + ustawienia skanu.
+"""Konfiguracja: wszystkie stałe domyślne w jednym miejscu + ustawienia skanu (F10)."""
 
-Odczyt zmiennych środowiskowych (F10) zostanie dodany w ETAPIE 3.
-"""
-
+import math
+from collections.abc import Mapping
 from dataclasses import dataclass
+
+from commitseal.errors import ConfigError
 
 # F2 — entropia
 ENTROPY_THRESHOLD = 4.0          # bit/znak
@@ -37,3 +38,42 @@ class ScanSettings:
 
 
 DEFAULT_SETTINGS = ScanSettings()
+
+
+# F10 — zmienne środowiskowe
+ENV_ENTROPY_THRESHOLD = "COMMITSEAL_ENTROPY_THRESHOLD"
+ENV_MAX_FILE_BYTES = "COMMITSEAL_MAX_FILE_BYTES"
+
+
+def _positive_float(name: str, raw: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value <= 0:
+        raise ConfigError(f"{name}={raw!r}: oczekiwano skończonej liczby dodatniej, np. 4.0")
+    return value
+
+
+def _positive_int(name: str, raw: str) -> int:
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        value = 0
+    if value <= 0:
+        raise ConfigError(f"{name}={raw!r}: oczekiwano dodatniej liczby całkowitej bajtów")
+    return value
+
+
+def load_settings(environ: Mapping[str, str]) -> ScanSettings:
+    """Ustawienia ze zmiennych środowiskowych.
+
+    Niepoprawna wartość → ConfigError (kod 2), a NIE cichy powrót do domyślnej (fail-closed).
+    """
+    threshold = ENTROPY_THRESHOLD
+    max_bytes = MAX_FILE_BYTES
+    if ENV_ENTROPY_THRESHOLD in environ:
+        threshold = _positive_float(ENV_ENTROPY_THRESHOLD, environ[ENV_ENTROPY_THRESHOLD])
+    if ENV_MAX_FILE_BYTES in environ:
+        max_bytes = _positive_int(ENV_MAX_FILE_BYTES, environ[ENV_MAX_FILE_BYTES])
+    return ScanSettings(entropy_threshold=threshold, max_file_bytes=max_bytes)
