@@ -162,11 +162,190 @@ Definicje: TP — sekret wykryty, FN — sekret przeoczony, FP — alarm na czys
 
 ## 4. Rejestr ryzyk
 
-_Do uzupełnienia w ETAPIE 1: ryzyka (P × I), priorytety, reakcje, macierz 5×5._
+Skala: prawdopodobieństwo **P** i skutek **I** w skali 1–5; **Score = P × I**.
+Progi: **1–5 niskie**, **6–12 średnie**, **15–25 wysokie**. Reakcje: **Avoid / Mitigate / Transfer / Accept**.
+Źródła ryzyk wg Sommerville’a: technologia, ludzie, organizacja, narzędzia, wymagania, estymacja.
+
+### 4.1 Rejestr
+
+| ID | Ryzyko | Źródło | P | I | Score | Poziom | Uzasadnienie P / I | Reakcja | REQ / test |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | Prawdziwy klucz dostawcy nie zostaje wykryty (FN) | technologia | 2 | 5 | 10 | średnie | P: formaty kluczy są ścisłe i testowane wprost, ale dostawcy zmieniają formaty; I: niewykryty klucz to pełny incydent | Mitigate | REQ-01, korpus, testy reguł |
+| R2 | Narzędzie wypisuje pełny sekret do terminala / logów CI | technologia | 3 | 5 | 15 | **wysokie** | P: wypisanie dopasowania „wprost” to najprostsza i częsta implementacja; I: log CI ujawnia sekret wielu osobom | Mitigate (maskowanie F5 wszędzie) | REQ-03, Hypothesis |
+| R3 | Za dużo fałszywych alarmów → `--no-verify` / usunięcie hooka | ludzie | 4 | 4 | 16 | **wysokie** | P: reguły entropii z natury łapią hashe i identyfikatory; I: wyłączony hook nie chroni przed niczym | Mitigate (WARN dla generycznych, wykluczenia F3) | REQ-02, REQ-06 |
+| R4 | Skan working tree zamiast indeksu → sekret przechodzi | technologia | 3 | 4 | 12 | średnie | P: czytanie z dysku to naturalny pierwszy pomysł; I: sekret trafia do commita mimo „zielonego” hooka | Mitigate (`git show :ścieżka`) | test integracyjny index vs working tree |
+| R5 | ReDoS / bardzo długa linia zawiesza commit | technologia | 2 | 4 | 8 | średnie | P: wzorce są liniowe z założenia, ale pliki minifikowane mają ogromne linie; I: zawieszony commit blokuje pracę | Mitigate (wzorce liniowe, testy perf) | REQ-04, testy perf |
+| R6 | Awaria narzędzia przepuszcza commit (fail-open) | wymagania | 2 | 5 | 10 | średnie | P: fail-closed jest wymagany wprost w specyfikacji; I: cicha dziura — nikt nie wie, że ochrona nie działa | Avoid (fail-closed w projekcie) | REQ-05, mutant „kod 2 → 0” |
+| R7 | Sekret jest już w historii Gita (narzędzie widzi tylko nowe zmiany) | organizacja | 3 | 5 | 15 | **wysokie** | P: istniejące repozytoria często mają stare sekrety; I: sekret w historii jest tak samo dostępny jak w bieżącym kodzie | Accept + Transfer (rotacja klucza u dostawcy, skanowanie po stronie platformy) | poza zakresem — opisane |
+| R8 | Obejście hooka `--no-verify` | ludzie | 3 | 4 | 12 | średnie | P: flaga jest powszechnie znana i używana „na szybko”; I: commit z sekretem bez żadnej kontroli lokalnej | Accept + Mitigate (skan w CI) | CI |
+| R9 | Pliki > 1 MiB pomijane | technologia | 2 | 3 | 6 | średnie | P: sekrety rzadko są w dużych plikach danych; I: możliwy FN, ale użytkownik widzi ostrzeżenie | Accept (ostrzeżenie w wyniku) | BVA rozmiaru |
+| R10 | Sekret zapisany w pliku baseline | technologia | 2 | 5 | 10 | średnie | P: kuszące jest zapisanie wartości „dla czytelności”; I: baseline jest commitowany — wyciek | Avoid (tylko fingerprint) | test baseline |
+| R11 | Fałszywe klucze w testach blokują push (GitHub push protection) / własny skan repo | narzędzia | 4 | 2 | 8 | średnie | P: testy reguł wymagają przykładów kluczy; I: blokada pushu i czerwony dogfooding, bez wycieku | Avoid (sekrety testowe generowane w runtime) | dogfooding w CI |
+| R12 | Kodowanie / CRLF / BOM → zły numer linii lub pominięte dopasowanie | technologia | 3 | 2 | 6 | średnie | P: repozytoria mieszają kodowania i końce linii; I: mylący komunikat lub pojedynczy FN | Mitigate | testy EP plików |
+| R13 | Za duży zakres na termin 2 dni | estymacja | 3 | 3 | 9 | średnie | P: zakres obejmuje kod, testy, korpus, mutacje i raport; I: niekompletny projekt lub spadek jakości dokumentacji | Mitigate (etapy, najpierw rdzeń) | plan etapów |
+
+### 4.2 Macierz 5×5 (P × I)
+
+| P \ I | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| **5** | 5 | 10 | 15 | 20 | 25 |
+| **4** | 4 | 8: **R11** | 12 | 16: **R3** | 20 |
+| **3** | 3 | 6: **R12** | 9: **R13** | 12: **R4, R8** | 15: **R2, R7** |
+| **2** | 2 | 4 | 6: **R9** | 8: **R5** | 10: **R1, R6, R10** |
+| **1** | 1 | 2 | 3 | 4 | 5 |
+
+Wartość w komórce = score. Strefa wysoka (≥ 15): R3, R2, R7.
+
+### 4.3 Priorytetyzacja i wpływ na plan testów
+
+| Priorytet | Ryzyka (score) | Konsekwencja dla jakości |
+|---|---|---|
+| 1 — wysokie | R3 (16), R2 (15), R7 (15) | R3: korpus negatywny ≥ 800 przykładów i KA FPR; R2: testy własności maskowania i pełnego wyjścia; R7: świadomie poza zakresem — opisane jako ryzyko resztkowe |
+| 2 — średnie, I ≥ 4 | R4, R8 (12), R1, R6, R10 (10), R5 (8) | Testy integracyjne z prawdziwym gitem (R4), dogfooding w CI (R8), korpus pozytywny (R1), mutant fail-open (R6), test zawartości baseline (R10), testy perf (R5) |
+| 3 — średnie, I ≤ 3 | R13 (9), R11 (8), R9, R12 (6) | Plan etapów (R13), generator fałszywych kluczy (R11), BVA rozmiaru (R9), EP kodowań (R12) |
+
+**Uwaga (R8, Ariane 5):** skan w CI uruchamia **tę samą logikę** co hook. To redundancja bez różnorodności —
+chroni przed `--no-verify`, ale **nie** przed błędem w regułach (wspólny błąd przechodzi przez obie warstwy).
+Prawdziwą różnorodność dałoby drugie, niezależne narzędzie w CI — opisane jako usprawnienie w sekcji 7.
 
 ## 5. Plan testów
 
-_Do uzupełnienia w ETAPIE 1: zakres, poziomy, techniki, dane i środowisko, ENTRY / EXIT._
+Podejście **oparte na ryzyku**: najwięcej testów tam, gdzie score ryzyka jest najwyższy (sekcja 4.3).
+Szczegółowe przypadki testowe: [`docs/przypadki_testowe.md`](docs/przypadki_testowe.md).
+
+### 5.1 Zakres
+
+| W zakresie | Poza zakresem | Dlaczego poza zakresem? |
+|---|---|---|
+| Reguły F1, entropia F2, wykluczenia F3 | Skan **historii** Gita (R7) | Inny problem (przepisywanie historii, rotacja kluczy); narzędzie chroni nowe zmiany |
+| Obsługa plików F4 (binarne, rozmiar, kodowania) | **Weryfikacja kluczy online** u dostawcy | Wymaga sieci i prawdziwych kluczy; nie da się testować deterministycznie |
+| Maskowanie F5, polityka F6, baseline F7 | **Windows** | Brak środowiska testowego; zakres zespołu to macOS / Linux |
+| Integracja z Git F8 (indeks, hook), CLI F9, konfiguracja F10 | Hook po stronie serwera, integracje z platformami (SARIF itp.) | Ograniczony czas (R13); opisane jako usprawnienia |
+| Niefunkcjonalne: poufność, odporność, wydajność, utrzymywalność | Badania z prawdziwymi użytkownikami (walidacja) | Projekt weryfikuje zgodność ze specyfikacją; walidacja wymagałaby badań z zespołem |
+
+### 5.2 Poziomy testów
+
+| Poziom | Co testujemy | Narzędzia | Katalog | Ryzyka |
+|---|---|---|---|---|
+| Unit | Funkcje czyste: reguły, entropia, wykluczenia, maskowanie, skaner, polityka, baseline, konfiguracja | `pytest`, `parametrize`, AAA | `tests/unit/` | R1, R2, R3, R9, R10, R12 |
+| Integration | Współpraca z **prawdziwym gitem** w `tmp_path`: indeks vs working tree, nazwy plików, pliki usunięte | `pytest`, marker `integration`, pominięcie gdy brak `git` | `tests/integration/` | R4 |
+| System | CLI jako całość: kody wyjścia 0/1/2, format komunikatu, JSON, zmienne środowiskowe | `pytest`, `monkeypatch`, `Mock` | `tests/unit/test_cli.py` | R2, R6 |
+| E2E | `install-hook` + prawdziwy `git commit` z sekretem i bez | `pytest` + `git` w `tmp_path` | `tests/integration/` | R4, R6 |
+| Niefunkcjonalne | Własności (Hypothesis), wydajność / ReDoS, korpus ewaluacyjny, mutacje, analiza statyczna | `hypothesis`, marker `perf`, skrypty | `tests/property/`, `tests/perf/`, `scripts/` | R1, R2, R3, R5, R6 |
+
+### 5.3 Techniki projektowania testów (konkretne wartości)
+
+**Klasy równoważności (EP)**
+
+| Obszar | Klasy poprawne (zgłaszane) | Klasy niepoprawne / wykluczone (niezgłaszane) |
+|---|---|---|
+| Reguły DOSTAWCA | Poprawny przykład każdej z 5 reguł | Za krótki; małe litery tam, gdzie wymagane duże; osadzony w dłuższym słowie |
+| `GENERIC_ASSIGNMENT` | Słowo kluczowe w dowolnej wielkości liter (`PASSWORD`, `Haslo`), wartość ≥ 8 znaków | Placeholdery: pusta wartość, `${...}`, `{{...}}`, `<...>`, zawierające `changeme`, `example`, `placeholder`, `your_`, `twoj`, `dummy`, `xxxx`, `****`, `todo` |
+| `HIGH_ENTROPY` | Losowy token ≥ 20 znaków o entropii ≥ 4.0 | Git SHA (40 hex), sha256 (64 hex), UUID, `sha512-…`, linia z `data:image/png;base64,` |
+| Pliki | Tekst UTF-8, UTF-8 z BOM, CRLF, cp1250 z polskimi znakami | Binarny (NUL), > 1 MiB, pusty |
+| Konfiguracja | `COMMITSEAL_ENTROPY_THRESHOLD=4.5` | `abc`, `-1` → kod 2 |
+
+**Wartości brzegowe (BVA)**
+
+| Parametr | Granica | Wartości testowe → oczekiwane |
+|---|---|---|
+| Entropia: próg 4.0 (przy długości 30) | 4.0 | 3.99 → F; 4.00 → T; 4.01 → T |
+| Entropia: min. długość 20 (przy entropii 4.5) | 20 | 19 → F; 20 → T; 21 → T |
+| Entropia — przykład rzeczywisty | 4.0 | 15 różnych znaków po równo (≈ 3.907) → nie zgłasza; 16 różnych ×2 → 4.0 → zgłasza |
+| Długość wartości `GENERIC_ASSIGNMENT` | 8 | 7 → nie; 8 → tak; 9 → tak |
+| Długość klucza dostawcy | dokładna długość z regexu | o 1 za krótki → nie; poprawny → tak; o 1 za długi → zgodnie z `\b` (opisane w teście) |
+| Maskowanie | 8 | 7 znaków → `…(7 znaków)`; 8 znaków → 4 znaki + `…(8 znaków)` |
+| Okno detekcji binarnej | indeks 8191 / 8192 | NUL na 8191 → `SKIPPED_BINARY`; NUL na 8192 → skanowany |
+| Limit rozmiaru | 1 048 576 B | 1 048 576 → skanowany; 1 048 577 → `SKIPPED_TOO_LARGE` |
+
+**Tablica decyzyjna (F6)** — 7 reguł decyzyjnych = 7 przypadków `TD1`..`TD7` w jednym teście sparametryzowanym
+(warunki: typ reguły, baseline, znacznik inline, `--strict`). Tablica ujawniła lukę w specyfikacji
+(klucz prywatny w `tests/fixtures/`) — decyzja: BLOCK jak każdy inny, fixtury generowane w runtime.
+
+**Przejścia stanów (F7)** — każde przejście z tabeli F7 = przypadek `ST1`..`ST6`, plus przejścia niedozwolone
+(np. `baseline accept` dla nieznanego fingerprintu → kod 2, stan bez zmian). Data `added` wstrzykiwana (determinizm).
+
+| ID | Stan początkowy | Zdarzenie | Oczekiwany stan końcowy |
+|---|---|---|---|
+| ST1 | NOWE | `baseline accept` z uzasadnieniem | ZAAKCEPTOWANE |
+| ST2 | NOWE | `baseline accept` bez uzasadnienia | NOWE (odmowa, kod 2) |
+| ST3 | NOWE | sekret usunięty z kodu | brak znaleziska |
+| ST4 | ZAAKCEPTOWANE | sekret usunięty z kodu | NIEAKTUALNE (widoczne w `audit`) |
+| ST5 | ZAAKCEPTOWANE | wartość sekretu zmieniona | stary wpis NIEAKTUALNE + nowe znalezisko NOWE |
+| ST6 | NIEAKTUALNE | ten sam sekret wraca | ZAAKCEPTOWANE (ten sam fingerprint) — decyzja do dyskusji |
+
+### 5.4 Testy niefunkcjonalne
+
+| Rodzaj | Co | Kryterium | REQ |
+|---|---|---|---|
+| Testy własności (Hypothesis) | `scan_text` / `scan_bytes` dla dowolnych danych nie rzucają wyjątku; maskowanie nie ujawnia `s[4:]`; pełne wyjście text/JSON nie zawiera `key[4:]`; `0 ≤ H(s) ≤ log2(liczba różnych znaków)` | ≥ 1000 przykładów fuzzingu, ≥ 500 maskowania | REQ-03, REQ-05 |
+| Wydajność / ReDoS | Linia 200 000 znaków; patologiczna linia `password = "` + 200 000 × `a` bez zamknięcia | ≤ 1 s każda | REQ-04 |
+| Benchmark | 2000 plików / ~10 MB, 5 przebiegów | mediana ≤ 5 s | REQ-04 |
+| Korpus ewaluacyjny | ≥ 300 pozytywnych, ≥ 800 negatywnych w ≥ 8 kategoriach, seed 2026 | recall / FPR wg sekcji 3 | REQ-01, REQ-02 |
+| Testy mutacyjne | ≥ 10 ręcznych mutantów (np. `>=`→`>`, kod 2→0, okno 8192→8191) | mutation score ≥ 80% | REQ-07 |
+| Analiza statyczna | Ruff (E, F, B, C901 ≤ 10), Bandit (SAST) | 0 błędów Ruff; brak `shell=True` | REQ-07 |
+
+**Mock vs monkeypatch:** `Mock` dla wstrzykiwanego runnera gita (np. rzuca `FileNotFoundError` → kod 2);
+`monkeypatch` dla zmiennych środowiskowych i podmiany funkcji skanującej (wyjątek wewnętrzny → kod 2).
+**Dlaczego?** Wstrzykiwanie zależności pozwala testować błędy, których nie da się łatwo wywołać prawdziwym gitem.
+
+### 5.5 Dane testowe i środowisko
+
+| Element | Ustalenie | Dlaczego? |
+|---|---|---|
+| Fałszywe sekrety | Generowane w runtime w `tests/helpers/fake_secrets.py` (prefiks + losowe znaki, `random.Random(seed)`); **zero dosłownych sekretów w repo** | GitHub push protection nie zablokuje pushu; dogfooding `scan .` = 0 (R11) |
+| Determinizm | Stałe seedy (korpus: 2026), wstrzykiwana data w baseline | Powtarzalne wyniki; brak testów flaky |
+| Repozytoria Git | Tymczasowe w `tmp_path` (`git init`, lokalne `user.name/email`) | Izolacja od repozytorium projektu i konfiguracji użytkownika |
+| Środowisko lokalne | macOS, Python 3.12 w `.venv` | Środowisko autora |
+| CI | GitHub Actions: `ubuntu-latest` (3.11, 3.12), `macos-latest` (3.12) | REQ-08; testy `perf` poza CI — współdzielone runnery dają niestabilne czasy (flaky) |
+
+### 5.6 Kryteria wejścia i wyjścia
+
+| | Kryteria |
+|---|---|
+| **ENTRY** | Specyfikacja F1–F10 i wymagania REQ-01..08 zatwierdzone (ten dokument); środowisko `.venv` z `requirements-dev.txt`; generator fałszywych sekretów gotowy przed testami reguł |
+| **EXIT** | Wszystkie KA REQ-01..08 ocenione (PASS/FAIL z dowodem w `docs/wyniki_surowe/`); `pytest -m "not perf"` zielone; brak otwartych defektów krytycznych w dzienniku defektów; ryzyka resztkowe opisane |
+
+### 5.7 Smoke / sanity / regression
+
+| Rodzaj | Zakres | Kiedy |
+|---|---|---|
+| Smoke | Import pakietu, `python -m commitseal scan` na czystym pliku → 0, na pliku z fałszywym kluczem → 1 | Po każdej większej zmianie |
+| Sanity | Testy modułu, którego dotyczyła poprawka (np. tylko `test_masking.py` po zmianie maskowania) | Po poprawce defektu |
+| Regression | Pełny `pytest -m "not perf"` | Przed każdym commitem i w CI przy każdym pushu |
+
+### 5.8 Raportowanie i decyzja GO / NO-GO
+
+- Wyniki z faktycznie uruchomionych komend → `docs/wyniki_surowe/`; podsumowanie w sekcji 6 (tabela KA → PASS/FAIL).
+- Każdy prawdziwy FAIL → wpis w [`docs/dziennik_defektow.md`](docs/dziennik_defektow.md) (ID, test, objaw, przyczyna, poprawka, commit).
+- **GO**, gdy spełnione kryteria EXIT, a KA o priorytecie wysokim (REQ-01, 02, 03, 05) mają PASS.
+  **NO-GO**, gdy którekolwiek z nich ma FAIL bez akceptowalnego uzasadnienia lub istnieje otwarty defekt krytyczny.
+  **Dlaczego?** Cechy o wysokim priorytecie bezpośrednio odpowiadają za ryzyka R1, R2, R3, R6.
+
+### 5.9 Definition of Done (zmiany w kodzie)
+
+Testy napisane (gdzie naturalne — najpierw RED), `pytest -m "not perf"` zielone, `ruff check .` = 0 błędów,
+brak dosłownych sekretów, mały commit w konwencji Conventional Commits.
+
+### 5.10 Planowana śledzalność RISK → REQ → TEST
+
+Kolumna RESULT zostanie uzupełniona w ETAPIE 8.
+
+| RISK | REQ | TEST (przypadki z `docs/przypadki_testowe.md`) | RESULT |
+|---|---|---|---|
+| R1 | REQ-01 | TC-01, TC-02, TC-06, korpus | do uzupełnienia |
+| R2 | REQ-03 | TC-07, TC-19 | do uzupełnienia |
+| R3 | REQ-02, REQ-06 | TC-03, TC-04, TC-05, TC-11, TC-16, korpus | do uzupełnienia |
+| R4 | REQ-01 | TC-17, TC-18 | do uzupełnienia |
+| R5 | REQ-04 | TC-20, benchmark | do uzupełnienia |
+| R6 | REQ-05 | TC-14, TC-15, TC-21, mutant „kod 2 → 0” | do uzupełnienia |
+| R7 | — | poza zakresem (opis) | ryzyko resztkowe |
+| R8 | — | dogfooding w CI | do uzupełnienia |
+| R9 | — | TC-08, TC-09 | do uzupełnienia |
+| R10 | REQ-03 | TC-12, TC-13 | do uzupełnienia |
+| R11 | — | dogfooding `scan .` = 0 | do uzupełnienia |
+| R12 | REQ-08 | TC-10 | do uzupełnienia |
+| R13 | — | plan etapów (historia commitów) | do uzupełnienia |
 
 ## 6. Realizacja i wyniki testów
 
