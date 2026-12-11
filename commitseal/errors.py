@@ -19,3 +19,7 @@ class GitError(CommitSealError):
 
 class GitNotFoundError(GitError):
     """Program git nie jest dostępny."""
+
+
+class HookExistsError(CommitSealError):
+    """Hook pre-commit już istnieje, a nie podano --force."""

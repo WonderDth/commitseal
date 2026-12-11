@@ -54,7 +54,7 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Definicja komend: scan, baseline accept|audit."""
+    """Definicja komend: scan, baseline accept|audit, install-hook."""
     parser = argparse.ArgumentParser(
         prog="commitseal", description="Blokuje commit, gdy w zmianach jest sekret."
     )
@@ -74,6 +74,9 @@ def build_parser() -> argparse.ArgumentParser:
     _add_common(accept)
     audit = actions.add_parser("audit", help="pokazuje nieaktualne wpisy")
     _add_common(audit)
+
+    hook = commands.add_parser("install-hook", help="instaluje hook pre-commit")
+    hook.add_argument("--force", action="store_true", help="nadpisz istniejący hook")
     return parser
 
 
@@ -223,9 +226,17 @@ def _cmd_audit(args: argparse.Namespace, ctx: Context) -> int:
     return EXIT_OK
 
 
+def _cmd_install_hook(args: argparse.Namespace, ctx: Context) -> int:
+    hook = gitio.install_pre_commit_hook(ctx.runner, force=args.force)
+    print(f"Zainstalowano hook: {hook}", file=ctx.out)
+    return EXIT_OK
+
+
 def _dispatch(args: argparse.Namespace, ctx: Context) -> int:
     if args.command == "scan":
         return _cmd_scan(args, ctx)
+    if args.command == "install-hook":
+        return _cmd_install_hook(args, ctx)
     if args.baseline_command == "accept":
         return _cmd_accept(args, ctx)
     return _cmd_audit(args, ctx)

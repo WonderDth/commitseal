@@ -5,13 +5,22 @@ Zasady: tylko lista argumentów, nigdy `shell=True` (SAST); treść plików z IN
 tree przeszedłby przez hook (ryzyko R4).
 """
 
+import stat
 import subprocess  # nosec B404 — wywołania wyłącznie z listą argumentów
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
-from commitseal.errors import GitError, GitNotFoundError
+from commitseal.errors import GitError, GitNotFoundError, HookExistsError
 
 GitRunner = Callable[[list[str]], bytes]
 PATH_ENCODING_ERRORS = "surrogateescape"   # dowolne bajty nazw plików przechodzą w obie strony
+HOOK_NAME = "pre-commit"
+HOOK_SCRIPT = (
+    "#!/bin/sh\n"
+    "# CommitSeal: blokuje commit, gdy w zmianach jest sekret (kod != 0 = commit odrzucony).\n"
+    "python3 -m commitseal scan --staged\n"
+)
+EXECUTABLE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 
 
 def default_runner(args: list[str]) -> bytes:
@@ -45,3 +54,23 @@ def list_staged_paths(runner: GitRunner = default_runner) -> list[str]:
 def read_staged(path: str, runner: GitRunner = default_runner) -> bytes:
     """Treść pliku z indeksu Git (to, co naprawdę trafi do commita)."""
     return run_git(["show", f":{path}"], runner)
+
+
+def hooks_dir(runner: GitRunner = default_runner) -> Path:
+    """Katalog hooków repozytorium (zwykle .git/hooks; uwzględnia worktree i core.hooksPath)."""
+    output = run_git(["rev-parse", "--git-path", "hooks"], runner)
+    return Path(output.decode("utf-8", errors=PATH_ENCODING_ERRORS).strip())
+
+
+def install_pre_commit_hook(runner: GitRunner = default_runner, force: bool = False) -> Path:
+    """Tworzy hook pre-commit. Istniejącego hooka nie nadpisuje bez `force`."""
+    hook = hooks_dir(runner) / HOOK_NAME
+    if hook.exists() and not force:
+        raise HookExistsError(
+            f"hook już istnieje: {hook} — nie nadpisuję cudzej konfiguracji; "
+            "użyj --force, aby go zastąpić"
+        )
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(HOOK_SCRIPT, encoding="utf-8")
+    hook.chmod(hook.stat().st_mode | EXECUTABLE_BITS)
+    return hook
