@@ -330,7 +330,7 @@ Szczegółowe przypadki testowe: [`docs/przypadki_testowe.md`](docs/przypadki_te
 
 | | Kryteria |
 |---|---|
-| **ENTRY** | Specyfikacja F1–F10 i wymagania REQ-01..08 zatwierdzone (ten dokument); środowisko `.venv` z `requirements-dev.txt`; generator fałszywych sekretów gotowy przed testami reguł |
+| **ENTRY** | Specyfikacja F1–F10 i wymagania REQ-01..08 zatwierdzone (ten dokument); środowisko `.venv` z `requirements.txt`; generator fałszywych sekretów gotowy przed testami reguł |
 | **EXIT** | Wszystkie KA REQ-01..08 ocenione (PASS/FAIL z dowodem w `docs/wyniki_surowe/`); `pytest -m "not perf"` zielone; brak otwartych defektów krytycznych w dzienniku defektów; ryzyka resztkowe opisane |
 
 ### 5.7 Smoke / sanity / regression
@@ -386,11 +386,17 @@ _Do uzupełnienia w ETAPIE 8: spełnienie wymagań, obszary ryzykowne, możliwe 
 
 ## Środowisko deweloperskie
 
+Komendy uruchamiamy zawsze przez `python -m …` (`python -m pytest`, `python -m commitseal`), nie samo `pytest`.
+
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest -q -m "not perf"
-.venv/bin/ruff check .
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-optional.txt   # opcjonalnie: scenariusze BDD
+python -m pytest -v -m "not perf"                     # pełna regresja (bez testów wydajności)
+python -m pytest -v -m perf                           # testy wydajności — tylko lokalnie
+ruff check .
+python -m commitseal scan .
 ```
 
 Wymagany Python **3.11+**. Rdzeń narzędzia korzysta wyłącznie z biblioteki standardowej.
