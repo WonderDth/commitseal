@@ -11,6 +11,7 @@ Użycie:
     python scripts/ewaluacja_korpusu.py --stats                 # tylko skład korpusu
     python scripts/ewaluacja_korpusu.py --output docs/wyniki_surowe/korpus_przebieg1.json
     python scripts/ewaluacja_korpusu.py --check                 # kod 1, gdy KA niespełnione
+    python scripts/ewaluacja_korpusu.py --seed 2027             # korpus kontrolny (przeuczenie)
 
 W pliku wynikowym NIE ma pełnych sekretów: tylko postać zamaskowana i szablon linii.
 """
@@ -360,7 +361,7 @@ def _error_record(sample: Sample, findings: list[Finding]) -> dict:
     return record
 
 
-def evaluate(corpus: list[Sample]) -> dict:
+def evaluate(corpus: list[Sample], seed: int = SEED) -> dict:
     """Uruchamia skaner na korpusie i liczy TP/FP/FN/TN, recall, precision, FPR."""
     per_category: dict[str, dict] = {}
     errors = {"false_negatives": [], "false_positives": []}
@@ -380,10 +381,12 @@ def evaluate(corpus: list[Sample]) -> dict:
         if hit != sample.positive:
             key = "false_negatives" if sample.positive else "false_positives"
             errors[key].append(_error_record(sample, findings))
-    return _report(confusion, vendor, per_category, errors)
+    return _report(confusion, vendor, per_category, errors, seed)
 
 
-def _report(confusion: Counter, vendor: Counter, per_category: dict, errors: dict) -> dict:
+def _report(
+    confusion: Counter, vendor: Counter, per_category: dict, errors: dict, seed: int
+) -> dict:
     tp, fp, fn, tn = (confusion[k] for k in ("TP", "FP", "FN", "TN"))
     metrics = {
         "recall_total": _ratio(tp, tp + fn),
@@ -399,7 +402,7 @@ def _report(confusion: Counter, vendor: Counter, per_category: dict, errors: dic
         and all(c["n"] >= MIN_PER_NEGATIVE_CATEGORY for c in negatives)
     )
     return {
-        "seed": SEED,
+        "seed": seed,
         "criteria": {"recall_vendor_min": MIN_VENDOR_RECALL, "recall_total_min": MIN_TOTAL_RECALL,
                      "fpr_max": MAX_FPR},
         "corpus": {"positives": tp + fn, "negatives": fp + tn, "requirements_met": corpus_ok},
@@ -451,13 +454,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stats", action="store_true", help="tylko skład korpusu, bez skanu")
     parser.add_argument("--output", type=Path, help="zapisz pełny raport JSON")
     parser.add_argument("--check", action="store_true", help="kod 1, gdy KA niespełnione")
+    parser.add_argument("--seed", type=int, default=SEED, help=f"seed korpusu (domyślnie {SEED})")
     args = parser.parse_args(argv)
 
-    corpus = build_corpus()
+    corpus = build_corpus(args.seed)
     if args.stats:
         _print_stats(corpus)
         return 0
-    report = evaluate(corpus)
+    report = evaluate(corpus, args.seed)
     _print_report(report)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
