@@ -6,7 +6,9 @@ tree przeszedłby przez hook (ryzyko R4).
 """
 
 import stat
-import subprocess  # nosec B404 — wywołania wyłącznie z listą argumentów
+# Bandit B404/B603/B607 przejrzane ręcznie: wyłącznie lista argumentów (nigdy shell=True),
+# a `git` celowo z PATH użytkownika.
+import subprocess  # nosec B404
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -25,7 +27,7 @@ EXECUTABLE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 
 def default_runner(args: list[str]) -> bytes:
     """Uruchamia `git <args>` i zwraca stdout; niezerowy kod → GitError."""
-    completed = subprocess.run(  # nosec B603 B607 — lista argumentów, bez powłoki
+    completed = subprocess.run(  # nosec B603 B607
         ["git", *args], capture_output=True, check=False
     )
     if completed.returncode != 0:

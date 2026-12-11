@@ -14,7 +14,8 @@ import os
 import platform
 import random
 import statistics
-import subprocess  # nosec B404 — lista argumentów, bez powłoki
+# Bandit B404/B603/B607 przejrzane ręcznie: tylko listy argumentów, bez powłoki.
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -78,7 +79,7 @@ def build_tree(root: Path) -> int:
 def _cpu_model() -> str:
     if sys.platform == "darwin":
         try:
-            completed = subprocess.run(  # nosec B603 B607 — stała lista argumentów
+            completed = subprocess.run(  # nosec B603 B607
                 ["sysctl", "-n", "machdep.cpu.brand_string"],
                 capture_output=True, text=True, check=True,
             )
@@ -93,7 +94,7 @@ def run_once(target: Path, baseline: Path) -> tuple[float, dict]:
     command = [sys.executable, "-m", "commitseal", "scan", "--format", "json",
                "--baseline", str(baseline), str(target)]
     start = time.perf_counter()
-    completed = subprocess.run(  # nosec B603 — lista argumentów, bez powłoki
+    completed = subprocess.run(  # nosec B603
         command, capture_output=True, text=True, check=False, env=env
     )
     elapsed = time.perf_counter() - start
