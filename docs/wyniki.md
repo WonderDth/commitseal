@@ -73,7 +73,7 @@ FPR 0% jest częściowo przeuczony; korpus kontrolny (seed 2027) ma te same szab
 | Dogfooding (`scan .` na czystym klonie) | BLOCK 0, WARN 7, IGNORE 6 → kod 0 | `dogfooding.txt` |
 
 WARN 7 to fałszywe alarmy `HIGH_ENTROPY` na identyfikatorach parametryzacji pytest (np.
-`TD2-DOSTAWCA-nie-tak-nie-BLOCK-1`) w surowych logach `wyniki_surowe/` — przykład ryzyka R3 poza korpusem.
+`TD2-DOSTAWCA-nie-tak-nie-BLOCK-1`) w surowych logach `wyniki_surowe/` — przykład ryzyka R3 poza korpusem. <!-- commitseal:ignore -->
 
 Ocalałe mutanty z przebiegu 1 nie były równoważne — brakowało testów:
 M16 (`\bdata:` → `data:`; rozróżnia wejście `userdata:text/plain,<token>`) i M17 (blok PEM nie
