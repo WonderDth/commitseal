@@ -87,6 +87,25 @@ flowchart TD
 | 1 | Co najmniej jedno BLOCK | Commit zablokowany |
 | 2 | Błąd narzędzia (brak gita, zła konfiguracja, nieobsłużony wyjątek) | Commit zablokowany (fail-closed) |
 
+### 1.6 Interfejs CLI
+
+| Komenda | Działanie | Kod wyjścia |
+|---|---|---|
+| `python -m commitseal scan [ŚCIEŻKI...] [--strict] [--format text\|json]` | Skan plików/katalogów (domyślnie `.`) | 0 / 1 / 2 |
+| `python -m commitseal scan --staged` | Skan treści z indeksu Git (hook) | 0 / 1 / 2 |
+| `python -m commitseal baseline accept <fingerprint> --reason "…" [ŚCIEŻKI...]` | Akceptuje znalezisko z bieżącego skanu | 0; brak uzasadnienia / nieznany fingerprint → 2 |
+| `python -m commitseal baseline audit [ŚCIEŻKI...]` | Wypisuje wpisy NIEAKTUALNE | 0 (raport informacyjny) |
+
+Decyzje doprecyzowane podczas implementacji:
+
+| Decyzja | Dlaczego? |
+|---|---|
+| `severity` w JSON: `HIGH` dla reguł DOSTAWCA, `MEDIUM` dla GENERYCZNYCH; `verdict` = wynik polityki | Waga reguły ≠ decyzja (np. znany klucz w baseline: `HIGH` + `IGNORE`) |
+| Wyjątek wewnętrzny: wypisywany jest tylko typ wyjątku, bez jego treści | Treść wyjątku mogłaby zawierać fragment pliku z sekretem (REQ-03) |
+| Zepsuty plik baseline → kod 2 (nie „pusty baseline”) | Fail-closed — cichy reset wyjątków zmieniłby wynik bez wiedzy użytkownika |
+| `COMMITSEAL_ENTROPY_THRESHOLD` musi być skończoną liczbą > 0; `COMMITSEAL_MAX_FILE_BYTES` — liczbą całkowitą > 0 | Próg 0 lub limit 0 B nie mają sensu; błąd jest jawny (F10) |
+| `baseline accept` szuka fingerprintu w bieżącym skanie podanych ścieżek | Nie da się zaakceptować sekretu, którego nie ma (przejście niedozwolone) |
+
 ## 2. Wymagania jakościowe
 
 Model: **ISO/IEC 25010:2023** (9 cech jakości produktu). Nie wszystkie cechy są równie ważne —
