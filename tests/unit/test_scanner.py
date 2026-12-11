@@ -109,6 +109,35 @@ def test_private_key_block_reports_header_only(rng):
     assert findings[0].masked == fs.private_key_header()
 
 
+def test_private_key_in_single_line_json_reports_header_only(rng):
+    # Arrange — PEM zapisany w jednej linii z „\\n” (np. plik JSON z kluczem konta usługi)
+    block = fs.private_key_block(rng).replace("\n", "\\n")
+    # Act
+    findings = scan_text(f'{{"private_key": "{block}"}}')
+    # Assert
+    assert _ids(findings) == ["PRIVATE_KEY"]
+
+
+def test_detection_resumes_after_private_key_block(rng):
+    # Arrange
+    token = fs.high_entropy_token(rng)
+    text = fs.private_key_block(rng, lines=2) + f"\nvalue = {token}\n"
+    # Act
+    findings = scan_text(text)
+    # Assert — linie: 1 nagłówek, 2–3 treść, 4 stopka, 5 token
+    assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
+
+
+def test_header_without_footer_does_not_hide_later_secrets(rng):
+    # Arrange — sam nagłówek (np. w kodzie sprawdzającym format), potem zwykły kod
+    token = fs.high_entropy_token(rng)
+    text = f"HEADER = '{fs.private_key_header()}'\nprint(HEADER)\nvalue = {token}\n"
+    # Act
+    findings = scan_text(text)
+    # Assert
+    assert _ids(findings) == ["PRIVATE_KEY", "HIGH_ENTROPY"]
+
+
 def test_ignore_marker_is_detected(rng):
     # Arrange
     key = fs.aws_access_key(rng)

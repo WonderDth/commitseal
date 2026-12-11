@@ -73,3 +73,4 @@ RULES_BY_ID: dict[str, Rule] = {rule.rule_id: rule for rule in RULES}
 VENDOR_RULES: tuple[Rule, ...] = tuple(r for r in RULES if r.kind is RuleKind.VENDOR)
 GENERIC_ASSIGNMENT = RULES_BY_ID["GENERIC_ASSIGNMENT"]
 HIGH_ENTROPY = RULES_BY_ID["HIGH_ENTROPY"]
+PRIVATE_KEY = RULES_BY_ID["PRIVATE_KEY"]

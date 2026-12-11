@@ -1,6 +1,7 @@
 """F4 — skanowanie tekstu, bajtów, plików i katalogów."""
 
 import os
+import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from enum import Enum
@@ -17,10 +18,19 @@ from commitseal.config import (
 from commitseal.entropy import is_high_entropy, shannon_entropy
 from commitseal.filters import contains_data_uri, is_excluded_token, is_placeholder
 from commitseal.masking import mask_secret
-from commitseal.rules import GENERIC_ASSIGNMENT, HIGH_ENTROPY, VENDOR_RULES, Rule, RuleKind
+from commitseal.rules import (
+    GENERIC_ASSIGNMENT,
+    HIGH_ENTROPY,
+    PRIVATE_KEY,
+    VENDOR_RULES,
+    Rule,
+    RuleKind,
+)
 
 BOM = "﻿"
 DEFAULT_TEXT_PATH = "<tekst>"
+PEM_END_MARK = "-----END "
+_PEM_BODY_LINE = re.compile(r"[A-Za-z0-9+/=]*")
 
 
 class FileStatus(str, Enum):
@@ -113,7 +123,8 @@ def scan_line(
     """Skanuje jedną linię. Fragment złapany przez regułę dostawcy nie jest zgłaszany
     drugi raz przez reguły generyczne; wartość przypisania — drugi raz przez entropię."""
     matches = _vendor_matches(line)
-    taken = [(m.start, m.end) for m in matches]
+    # Nagłówek klucza prywatnego „zajmuje” resztę linii (PEM zapisany w jednej linii, np. w JSON).
+    taken = [(m.start, len(line) if m.rule is PRIVATE_KEY else m.end) for m in matches]
     generic = _generic_matches(line, taken)
     matches += generic
     taken += [(m.start, m.end) for m in generic]
@@ -132,9 +143,24 @@ def scan_text(
     if text.startswith(BOM):
         text = text[len(BOM):]
     findings: list[Finding] = []
-    for line_no, line in enumerate(text.split("\n"), start=1):
-        findings += scan_line(line.removesuffix("\r"), line_no, path, settings)
+    in_private_key = False
+    for line_no, raw_line in enumerate(text.split("\n"), start=1):
+        line = raw_line.removesuffix("\r")
+        if in_private_key and _is_pem_body(line):
+            # treść klucza prywatnego — już zgłoszona nagłówkiem, nie raportujemy jej drugi raz
+            in_private_key = not line.strip().startswith(PEM_END_MARK)
+            continue
+        line_findings = scan_line(line, line_no, path, settings)
+        findings += line_findings
+        in_private_key = any(f.rule_id == PRIVATE_KEY.rule_id for f in line_findings)
     return findings
+
+
+def _is_pem_body(line: str) -> bool:
+    """Linia base64 bloku PEM albo jego stopka. Inna linia kończy blok (brak stopki
+    nie może wyłączyć skanu reszty pliku)."""
+    stripped = line.strip()
+    return _PEM_BODY_LINE.fullmatch(stripped) is not None or stripped.startswith(PEM_END_MARK)
 
 
 # ---------------------------------------------------------------- bajty i pliki
