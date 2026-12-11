@@ -70,7 +70,7 @@ FPR 0% jest częściowo przeuczony; korpus kontrolny (seed 2027) ma te same szab
 | Pokrycie gałęzi | **97%** (579 instrukcji, 120 gałęzi); nieobjęty `__main__.py` (uruchamiany w podprocesie) | `pokrycie.txt` |
 | Mutanty — przebieg 1 | 20/22 = 90,9% (ocalały M16, M17) | `mutanty_przebieg1.md` |
 | Mutanty — przebieg 2 / końcowy | **22/22 = 100%** | `mutanty_przebieg2.md`, `mutanty_finalny.md` |
-| Dogfooding (`scan .` na czystym klonie) | BLOCK 0, WARN 7, IGNORE 6 → kod 0 | `dogfooding.txt` |
+| Dogfooding (`scan .` na czystym klonie) | BLOCK 0, WARN 7, IGNORE 7 → kod 0 | `dogfooding.txt` |
 
 WARN 7 to fałszywe alarmy `HIGH_ENTROPY` na identyfikatorach parametryzacji pytest (np.
 `TD2-DOSTAWCA-nie-tak-nie-BLOCK-1`) w surowych logach `wyniki_surowe/` — przykład ryzyka R3 poza korpusem. <!-- commitseal:ignore -->
