@@ -89,7 +89,7 @@ def test_evaluate_uses_baseline_fingerprints(rng):
 
 def test_evaluate_strict_turns_warning_into_block(rng):
     # Arrange
-    line = f'password = "{fs.random_password(rng, 12)}"'
+    line = f'password = "{fs.random_password(rng, 12)}"'  # commitseal:ignore
     # Act
     (normal,) = _evaluate_line(line)
     (strict,) = _evaluate_line(line, strict=True)
@@ -122,7 +122,7 @@ def test_has_blocking(verdicts, expected, rng):
             ["usuń", "zmiennej środowiskowej", "baseline accept"],
         ),
         (
-            lambda rng: f'password = "{fs.random_password(rng, 12)}"',
+            lambda rng: f'password = "{fs.random_password(rng, 12)}"',  # commitseal:ignore
             ["zmiennej środowiskowej", "commitseal:ignore", "baseline accept"],
         ),
     ],

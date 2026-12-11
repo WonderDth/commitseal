@@ -69,7 +69,7 @@ def test_exit_code_0_for_clean_file(workdir):
 
 def test_exit_code_0_for_warning_only(workdir, rng):
     # Arrange
-    _write(workdir, "app.py", f'password = "{fs.random_password(rng, 12)}"\n')
+    _write(workdir, "app.py", f'password = "{fs.random_password(rng, 12)}"\n')  # commitseal:ignore
     # Act
     result = run_cli(["scan", "app.py"])
     # Assert
@@ -89,7 +89,7 @@ def test_exit_code_1_for_vendor_key(workdir, rng):
 
 def test_exit_code_1_for_warning_with_strict(workdir, rng):
     # Arrange
-    _write(workdir, "app.py", f'password = "{fs.random_password(rng, 12)}"\n')
+    _write(workdir, "app.py", f'password = "{fs.random_password(rng, 12)}"\n')  # commitseal:ignore
     # Act
     result = run_cli(["scan", "--strict", "app.py"])
     # Assert

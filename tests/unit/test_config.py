@@ -54,5 +54,5 @@ def test_valid_max_file_bytes(raw, expected):
 @pytest.mark.parametrize("raw", ["abc", "-5", "0", "1.5", ""])
 def test_invalid_max_file_bytes(raw):
     # Act / Assert
-    with pytest.raises(ConfigError, match=ENV_MAX_FILE_BYTES):
+    with pytest.raises(ConfigError, match=ENV_MAX_FILE_BYTES):  # commitseal:ignore
         load_settings({ENV_MAX_FILE_BYTES: raw})
