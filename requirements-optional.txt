@@ -1,0 +1,2 @@
+# Opcjonalnie: scenariusze BDD (testy pomijane, gdy pakietu brak)
+pytest-bdd>=7.0

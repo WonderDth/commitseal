@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commitseal"
+version = "0.1.0"
+description = "Hook pre-commit blokujący commit, gdy w zmianach jest sekret"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["commitseal"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "docs/wyniki_surowe"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "perf: testy wydajności (poza CI — niestabilne czasy na współdzielonych runnerach)",
+    "integration: testy z prawdziwym gitem w katalogu tymczasowym",
+]
+
+[tool.coverage.run]
+source = ["commitseal"]
+branch = true

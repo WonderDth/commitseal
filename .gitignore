@@ -1,0 +1,27 @@
+# Instrukcja robocza — nie wersjonujemy
+SPEC.md
+
+# Środowisko i cache Pythona
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# Pokrycie
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Artefakty budowania
+dist/
+build/
+
+# System
+.DS_Store
+.idea/
+.vscode/
