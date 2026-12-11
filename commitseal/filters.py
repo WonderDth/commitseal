@@ -7,8 +7,15 @@
 import re
 
 _HEX = re.compile(r"[0-9a-fA-F]+")
-_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+_UUID_PATTERN = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+_UUID = re.compile(_UUID_PATTERN)
 _SRI_PREFIXES = ("sha256-", "sha384-", "sha512-")
+
+# UUID lub długi ciąg hex (md5 = 32, sha1 = 40, sha256 = 64) OSADZONY w dłuższym tokenie,
+# np. „request_id=<uuid>” albo „/api/orders/<uuid>/items” (znaki = / - należą do tokenu).
+MIN_EMBEDDED_HEX = 32
+_EMBEDDED_FORMAT = re.compile(rf"{_UUID_PATTERN}|[0-9a-fA-F]{{{MIN_EMBEDDED_HEX},}}")
+_CUT_EDGE_CHARS = "/=_-"
 
 # data URI: „data:<typ>/<podtyp>[;parametry],” — \b odrzuca np. „metadata:”
 _DATA_URI = re.compile(r"\bdata:[a-z]+/[a-z0-9.+-]+[;,]", re.IGNORECASE)
@@ -27,6 +34,28 @@ def is_excluded_token(token: str) -> bool:
         or _UUID.fullmatch(token) is not None
         or token.startswith(_SRI_PREFIXES)
     )
+
+
+def split_known_formats(token: str) -> list[tuple[int, str]]:
+    """Fragmenty tokenu po wycięciu osadzonych UUID i długich ciągów hex: [(przesunięcie, tekst)].
+
+    Token bez osadzonych formatów zwracany jest bez zmian. Separatory na krawędziach
+    cięcia (/ = _ -) są obcinane, żeby „/items” nie sklejało się z sąsiednim fragmentem.
+    """
+    cuts = list(_EMBEDDED_FORMAT.finditer(token))
+    if not cuts:
+        return [(0, token)]
+    fragments, position = [], 0
+    for match in cuts:
+        fragments.append((position, token[position:match.start()]))
+        position = match.end()
+    fragments.append((position, token[position:]))
+    return [_strip_edges(offset, text) for offset, text in fragments if text.strip(_CUT_EDGE_CHARS)]
+
+
+def _strip_edges(offset: int, text: str) -> tuple[int, str]:
+    stripped = text.lstrip(_CUT_EDGE_CHARS)
+    return offset + len(text) - len(stripped), stripped.rstrip(_CUT_EDGE_CHARS)
 
 
 def contains_data_uri(line: str) -> bool:

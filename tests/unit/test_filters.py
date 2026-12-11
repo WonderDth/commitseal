@@ -2,7 +2,12 @@
 
 import pytest
 
-from commitseal.filters import contains_data_uri, is_excluded_token, is_placeholder
+from commitseal.filters import (
+    contains_data_uri,
+    is_excluded_token,
+    is_placeholder,
+    split_known_formats,
+)
 from commitseal.scanner import scan_text
 from tests.helpers import fake_secrets as fs
 
@@ -51,6 +56,51 @@ def test_high_entropy_exclusion_data_uri_line(rng):
     # Assert
     assert contains_data_uri(line) is True
     assert "HIGH_ENTROPY" not in rule_ids
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "request_id={u}",
+        "GET /api/orders/{u}/items",
+        "trace={u}-{u}",
+        "https://github.com/org/repo/commit/{h}",
+        "cache_key={h}_v2",
+    ],
+)
+def test_embedded_uuid_or_hex_is_not_reported(template, rng):
+    # Arrange — D-02: UUID/hex sklejony z sąsiednimi znakami tokenu
+    line = template.format(u=fs.uuid_string(rng), h=fs.hex_string(rng, 40))
+    # Act
+    rule_ids = _rule_ids(line)
+    # Assert
+    assert "HIGH_ENTROPY" not in rule_ids
+
+
+def test_secret_next_to_embedded_uuid_is_still_reported(rng):
+    # Arrange — wycięcie UUID nie może ukryć sekretu, który z nim sąsiaduje
+    token = fs.high_entropy_token(rng)
+    line = f"path = {fs.uuid_string(rng)}/{token}"
+    # Act
+    findings = [f for f in scan_text(line) if f.rule_id == "HIGH_ENTROPY"]
+    # Assert — znalezisko wskazuje dokładnie sekret (bez separatora „/”)
+    assert [f.secret for f in findings] == [token]
+    assert findings[0].column == line.index(token) + 1
+
+
+def test_split_known_formats_without_embedded_formats_keeps_token(rng):
+    # Arrange
+    token = fs.high_entropy_token(rng)
+    # Act / Assert
+    assert split_known_formats(token) == [(0, token)]
+
+
+def test_split_known_formats_offsets(rng):
+    # Arrange
+    uuid = fs.uuid_string(rng)
+    token = f"abc/{uuid}/defgh"
+    # Act / Assert
+    assert split_known_formats(token) == [(0, "abc"), (len(token) - 5, "defgh")]
 
 
 def test_random_token_is_not_excluded(rng):

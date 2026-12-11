@@ -16,7 +16,12 @@ from commitseal.config import (
     ScanSettings,
 )
 from commitseal.entropy import is_high_entropy, shannon_entropy
-from commitseal.filters import contains_data_uri, is_excluded_token, is_placeholder
+from commitseal.filters import (
+    contains_data_uri,
+    is_excluded_token,
+    is_placeholder,
+    split_known_formats,
+)
 from commitseal.masking import mask_secret
 from commitseal.rules import (
     GENERIC_ASSIGNMENT,
@@ -109,12 +114,19 @@ def _entropy_matches(
         return []
     result = []
     for m in HIGH_ENTROPY.pattern.finditer(line):
-        token = m.group(0)
-        if _overlaps(m.start(), m.end(), taken) or is_excluded_token(token):
+        if _overlaps(m.start(), m.end(), taken) or is_excluded_token(m.group(0)):
             continue
-        if is_high_entropy(shannon_entropy(token), len(token), threshold):
-            result.append(_Match(HIGH_ENTROPY, m.start(), m.end(), token))
+        for offset, fragment in split_known_formats(m.group(0)):
+            if _is_entropy_candidate(fragment, threshold):
+                start = m.start() + offset
+                result.append(_Match(HIGH_ENTROPY, start, start + len(fragment), fragment))
     return result
+
+
+def _is_entropy_candidate(fragment: str, threshold: float) -> bool:
+    if is_excluded_token(fragment):
+        return False
+    return is_high_entropy(shannon_entropy(fragment), len(fragment), threshold)
 
 
 def scan_line(
