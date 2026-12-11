@@ -128,6 +128,16 @@ def test_detection_resumes_after_private_key_block(rng):
     assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
 
 
+def test_bare_token_right_after_pem_footer_is_reported(rng):
+    # Arrange — zabicie mutanta M17: linia z samym tokenem (wygląda jak base64) tuż po stopce
+    token = fs.high_entropy_token(rng)
+    text = fs.private_key_block(rng, lines=2) + f"\n{token}\n"
+    # Act
+    findings = scan_text(text)
+    # Assert — stopka kończy blok, więc token w linii 5 jest zgłoszony
+    assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
+
+
 def test_header_without_footer_does_not_hide_later_secrets(rng):
     # Arrange — sam nagłówek (np. w kodzie sprawdzającym format), potem zwykły kod
     token = fs.high_entropy_token(rng)
