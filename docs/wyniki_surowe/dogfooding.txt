@@ -1,0 +1,3 @@
+# python -m commitseal scan .  na czystym klonie repozytorium (commit 2217943, 2026-12-11 18:32)
+CommitSeal: plików przeskanowanych 67, BLOCK 0, WARN 0, IGNORE 6 (znane z baseline: 0), pominiętych 0. Wynik: OK
+kod wyjścia: 0

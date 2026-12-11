@@ -1,4 +1,4 @@
-# python -m pytest -m "not perf" --cov=commitseal --cov-branch --cov-report=term-missing  (2026-12-11 18:22)
+# python -m pytest -m "not perf" --cov=commitseal --cov-branch --cov-report=term-missing  (2026-12-11 18:31)
 ================================ tests coverage ================================
 ______________ coverage: platform darwin, python 3.12.16-final-0 _______________
 
@@ -19,4 +19,4 @@ commitseal/rules.py         19      0      0      0   100%
 commitseal/scanner.py      126      1     38      2    98%   157, 216->214
 --------------------------------------------------------------------
 TOTAL                      579      9    120      4    97%
-====================== 329 passed, 5 deselected in 4.71s =======================
+====================== 338 passed, 5 deselected in 5.33s =======================

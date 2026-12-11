@@ -1,10 +1,10 @@
-# python -m pytest -v tests/property --hypothesis-show-statistics  (2026-12-11 18:20, po poprawkach D-02/D-03)
+# python -m pytest -v tests/property --hypothesis-show-statistics  (2026-12-11 18:31)
 ============================= test session starts ==============================
 platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/valdemarhlybovych/Desktop/CommitSeal/.venv/bin/python
 hypothesis profile 'default'
 rootdir: /Users/valdemarhlybovych/Desktop/CommitSeal
 configfile: pyproject.toml
-plugins: hypothesis-6.173.0, cov-7.1.0
+plugins: hypothesis-6.173.0, cov-7.1.0, bdd-9.0.1
 collecting ... collected 6 items
 
 tests/property/test_properties.py::test_scan_text_never_raises PASSED    [ 16%]
@@ -26,7 +26,7 @@ tests/property/test_properties.py::test_scan_text_never_raises:
 
 tests/property/test_properties.py::test_scan_bytes_never_raises:
 
-  - during generate phase (0.07 seconds):
+  - during generate phase (0.08 seconds):
     - Typical runtimes: < 1ms, of which < 1ms in data generation
     - 600 passing, 0 failing, and 0 invalid test cases
 
@@ -35,7 +35,7 @@ tests/property/test_properties.py::test_scan_bytes_never_raises:
 
 tests/property/test_properties.py::test_mask_depends_only_on_prefix_and_length:
 
-  - during generate phase (0.09 seconds):
+  - during generate phase (0.08 seconds):
     - Typical runtimes: < 1ms, of which < 1ms in data generation
     - 500 passing, 0 failing, and 0 invalid test cases
 
@@ -46,17 +46,17 @@ tests/property/test_properties.py::test_mask_never_reveals_tail:
 
   - during generate phase (0.07 seconds):
     - Typical runtimes: < 1ms, of which < 1ms in data generation
-    - 500 passing, 0 failing, and 10 invalid test cases
+    - 500 passing, 0 failing, and 3 invalid test cases
     - Events:
-      * 1.96%, gave up because: failed to satisfy assume() in test_mask_never_reveals_tail (line 79)
+      * 0.60%, gave up because: failed to satisfy assume() in test_mask_never_reveals_tail (line 79)
 
   - Stopped because settings.max_examples=500
 
 
 tests/property/test_properties.py::test_full_cli_output_never_contains_key_tail:
 
-  - during generate phase (0.20 seconds):
-    - Typical runtimes: < 1ms, of which < 1ms in data generation
+  - during generate phase (0.21 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
     - 200 passing, 0 failing, and 0 invalid test cases
 
   - Stopped because settings.max_examples=200
@@ -64,11 +64,11 @@ tests/property/test_properties.py::test_full_cli_output_never_contains_key_tail:
 
 tests/property/test_properties.py::test_entropy_bounds:
 
-  - during generate phase (0.08 seconds):
+  - during generate phase (0.06 seconds):
     - Typical runtimes: < 1ms, of which < 1ms in data generation
     - 500 passing, 0 failing, and 0 invalid test cases
 
   - Stopped because settings.max_examples=500
 
 
-============================== 6 passed in 0.66s ===============================
+============================== 6 passed in 0.65s ===============================
