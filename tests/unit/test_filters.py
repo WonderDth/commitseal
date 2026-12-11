@@ -167,6 +167,17 @@ def test_word_metadata_is_not_a_data_uri(rng):
     assert "HIGH_ENTROPY" in rule_ids
 
 
+def test_word_ending_with_data_is_not_a_data_uri(rng):
+    # Arrange — zabicie mutanta M16: bez \b „userdata:text/plain,” wyglądałoby jak data URI
+    token = fs.high_entropy_token(rng)
+    line = f"userdata:text/plain,{token}"
+    # Act
+    rule_ids = _rule_ids(line)
+    # Assert
+    assert contains_data_uri(line) is False
+    assert "HIGH_ENTROPY" in rule_ids
+
+
 # ---------------------------------------------------------------- TC-05
 
 PLACEHOLDER_VALUES = [
