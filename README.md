@@ -83,7 +83,7 @@ sekretów, a FPR to FP/(FP+TN), czyli odsetek fałszywych alarmów. Dowody są w
 | REQ-05 | 0 nieobsłużonych wyjątków w ≥ 1000 losowych przykładach; każdy błąd kończy się kodem 2 | 0 wyjątków w 1000 | PASS |
 | REQ-06 | komunikat zawiera `plik:linia:kolumna`, ID reguły, zamaskowany fragment i instrukcję | testy formatu przechodzą | PASS |
 | REQ-07 | Ruff bez błędów, złożoność ≤ 10, pokrycie gałęzi ≥ 85% | 0 błędów, 94% | PASS |
-| REQ-08 | Python 3.11+, Linux (CI) i macOS (lokalnie), CRLF/BOM/cp1250 | macOS + 3.12 i kodowania: tak; CI nieuruchomione | częściowo |
+| REQ-08 | Python 3.11+, Linux (CI) i macOS (lokalnie), CRLF/BOM/cp1250 | lokalnie macOS + 3.12 i kodowania: tak; CI (Linux + 3.11) nieuruchomione | częściowo |
 
 Pokrycie kodu traktuję tylko jako wskazówkę. To, że linia się wykonała, nie znaczy jeszcze, że test sprawdził
 wynik, dlatego reguły biznesowe sprawdzam osobno wartościami brzegowymi i tablicą decyzyjną.
@@ -137,7 +137,7 @@ sprawdza też krótki scenariusz BDD. 12 najważniejszych przypadków opisałem 
 
 Kryterium wejścia to zatwierdzone wymagania i plan. Kryterium wyjścia: kryteria akceptacji ocenione
 z dowodem, zielone testy i brak otwartych defektów krytycznych. Decyzja GO wymaga zaliczenia wymagań o najwyższym priorytecie (REQ-01, 02, 03, 05). Jako regresję
-uruchamiam pełny zestaw testów przed każdym commitem i w CI (`.github/workflows/tests.yml`: Ubuntu, Python 3.12).
+uruchamiam pełny zestaw testów przed każdym commitem i w CI (`.github/workflows/tests.yml`: Linux z Pythonem 3.11).
 Testy wydajności nie trafiły do CI, bo czasy na współdzielonych runnerach skaczą i testy byłyby flaky.
 
 ## 6. Realizacja i wyniki testów
@@ -164,8 +164,8 @@ Podczas pracy trafiłem na trzy prawdziwe defekty i wszystkie poprawiłem:
 Szczegóły i hashe commitów są w [docs/dziennik_defektow.md](docs/dziennik_defektow.md).
 
 Decyzja to GO warunkowe. Wymagania o najwyższym priorytecie są spełnione i nie ma otwartych defektów.
-W pełni nie oceniłem tylko REQ-08, bo CI na Linuksie jeszcze się nie uruchomił, a Pythona 3.11 nie
-testowałem. Pełne GO będzie po zielonym przebiegu CI.
+W pełni nie oceniłem tylko REQ-08: lokalnie testuję na macOS z Pythonem 3.12, a CI na Linuksie z Pythonem
+3.11 jeszcze się nie uruchomił. Pełne GO będzie po zielonym przebiegu CI.
 
 ## 7. Wnioski
 
