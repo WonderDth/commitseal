@@ -10,7 +10,7 @@ _UUID_PATTERN = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0
 _UUID = re.compile(_UUID_PATTERN)
 _SRI_PREFIXES = ("sha256-", "sha384-", "sha512-")
 
-# UUID lub długi ciąg hex (md5 = 32, sha1 = 40, sha256 = 64) OSADZONY w dłuższym tokenie,
+# UUID lub długi ciąg hex (md5 = 32, sha1 = 40, sha256 = 64) osadzony w dłuższym tokenie,
 # np. „request_id=<uuid>” albo „/api/orders/<uuid>/items” (znaki = / - należą do tokenu).
 MIN_EMBEDDED_HEX = 32
 _EMBEDDED_FORMAT = re.compile(rf"{_UUID_PATTERN}|[0-9a-fA-F]{{{MIN_EMBEDDED_HEX},}}")
@@ -19,7 +19,7 @@ _CUT_EDGE_CHARS = "/=_-"
 # data URI: „data:<typ>/<podtyp>[;parametry],”; \b odrzuca np. „metadata:”
 _DATA_URI = re.compile(r"\bdata:[a-z]+/[a-z0-9.+-]+[;,]", re.IGNORECASE)
 
-# Szablony obejmujące CAŁĄ wartość: ${...}, {{...}}, <...>
+# Szablony obejmujące całą wartość: ${...}, {{...}}, <...>
 _TEMPLATE = re.compile(r"\$\{.*\}|\{\{.*\}\}|<.*>")
 PLACEHOLDER_MARKERS = (
     "changeme", "example", "placeholder", "your_", "twoj", "dummy", "xxxx", "****", "todo",

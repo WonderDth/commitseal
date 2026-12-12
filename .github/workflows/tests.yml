@@ -1,4 +1,3 @@
-# CI w prostym układzie: checkout, setup-python, instalacja zależności, kroki jakości.
 # Testy wydajności (marker perf) nie są tu uruchamiane, bo czasy na współdzielonych
 # runnerach są niestabilne i testy byłyby flaky.
 name: tests

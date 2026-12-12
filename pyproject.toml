@@ -29,7 +29,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
 markers = [
-    "perf: testy wydajności (poza CI — niestabilne czasy na współdzielonych runnerach)",
+    "perf: testy wydajności (poza CI, bo czasy na współdzielonych runnerach są niestabilne)",
     "integration: testy z prawdziwym gitem w katalogu tymczasowym",
 ]
 
