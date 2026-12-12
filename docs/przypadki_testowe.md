@@ -20,7 +20,7 @@ Fałszywe sekrety pochodzą z `tests/helpers/fake_secrets.py` (budowane w runtim
 | TC-07 | REQ-08 / R12 | unit | EP | `tests/unit/test_scanner.py::test_encodings_line_and_column` | PASS (3) |
 | TC-08 | REQ-02 / R3 | unit, BDD | tablica decyzyjna | `tests/unit/test_policy.py`, `tests/bdd/` | PASS (16) |
 | TC-09 | REQ-03 / R10 | unit | przejścia stanów | `tests/unit/test_baseline.py` | PASS (14) |
-| TC-10 | REQ-05 / R6 | system | Mock, monkeypatch | `tests/unit/test_cli.py::test_*exit_code_2`, `tests/unit/test_config.py` | PASS (11) |
+| TC-10 | REQ-05 / R6 | system | Mock, monkeypatch | `tests/unit/test_cli.py::test_internal_error_exit_code_2`, `test_invalid_env_config_exit_code_2`, `test_git_missing_exit_code_2`, `test_unknown_option_exit_code_2`, `tests/unit/test_config.py` | PASS (12) |
 | TC-11 | REQ-06 / R3 | system | EP | `tests/unit/test_cli.py::test_finding_message_format`, `test_json_output_keys_and_no_secret` | PASS (2) |
 | TC-12 | REQ-01, REQ-05 / R4, R6 | integration, E2E | scenariusz | `tests/integration/` | PASS (7) |
 
@@ -150,10 +150,10 @@ Fałszywe sekrety pochodzą z `tests/helpers/fake_secrets.py` (budowane w runtim
 | Wymaganie | REQ-05 (R6) |
 | Cel | Każdy błąd narzędzia kończy się kodem 2 |
 | Warunki wstępne | `monkeypatch` funkcji skanującej i zmiennych środowiskowych; `Mock` runnera gita |
-| Dane | Wyjątek wewnętrzny z sekretem w treści; `COMMITSEAL_ENTROPY_THRESHOLD=abc` i `-1`; runner rzucający `FileNotFoundError` |
+| Dane | Wyjątek wewnętrzny z sekretem w treści; `COMMITSEAL_ENTROPY_THRESHOLD=abc` i `-1`; runner rzucający `FileNotFoundError`; nieznana opcja w wierszu poleceń |
 | Kroki | `cli.main([...])` |
 | Oczekiwane | Kod 2; komunikat bez treści wyjątku; nazwa zmiennej w komunikacie; „nie znaleziono git”; git wywołany z listą argumentów |
-| Rzeczywiste | Zgodne z oczekiwanym (11/11 PASS) |
+| Rzeczywiste | Zgodne z oczekiwanym (12/12 PASS) |
 | Status | PASS |
 
 ## TC-11. Format komunikatu

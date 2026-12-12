@@ -77,8 +77,8 @@ a limit 1 s na linię odcina zawieszenie przez ReDoS. Dowody są w [docs/wyniki_
 | REQ-04 | linia 200 000 znaków ≤ 1 s, także patologiczna dla wzorca hasła | 0,11 s i 0,03 s | PASS |
 | REQ-05 | 0 nieobsłużonych wyjątków w ≥ 1000 losowych przykładach; każdy błąd kończy się kodem 2 | 0 wyjątków w 1000 | PASS |
 | REQ-06 | komunikat zawiera `plik:linia:kolumna`, ID reguły, zamaskowany fragment i instrukcję | testy formatu przechodzą | PASS |
-| REQ-07 | Ruff bez błędów, złożoność ≤ 10, pokrycie gałęzi ≥ 85% | 0 błędów, 94% | PASS |
-| REQ-08 | Python 3.11+, Linux (CI) i macOS (lokalnie), CRLF/BOM/cp1250 | lokalnie macOS + 3.12 i kodowania: tak; CI (Linux + 3.11) nieuruchomione | częściowo |
+| REQ-07 | Ruff bez błędów, złożoność ≤ 10, pokrycie gałęzi ≥ 85% | 0 błędów, 95% | PASS |
+| REQ-08 | Python 3.11+, Linux (CI) i macOS (lokalnie), CRLF/BOM/cp1250 | CI na Linuksie z Pythonem 3.11 i lokalnie macOS z 3.12 zielone; kodowania: tak | PASS |
 
 Pokrycie kodu traktuję tylko jako wskazówkę. To, że linia się wykonała, nie znaczy jeszcze, że test sprawdził
 wynik, dlatego reguły biznesowe sprawdzam osobno wartościami brzegowymi i tablicą decyzyjną.
@@ -146,8 +146,8 @@ czasy na współdzielonych runnerach skaczą i testy byłyby flaky.
 
 ## 6. Realizacja i wyniki testów
 
-Zestaw ma 72 funkcje testowe (150 przypadków po parametryzacji) i wszystkie przechodzą. W CI działa 70 z nich
-(148 przypadków), a 2 testy wydajności uruchamiam lokalnie. Pokrycie gałęzi wynosi 94%, a Ruff i Bandit nie
+Zestaw ma 74 funkcje testowe (152 przypadki po parametryzacji) i wszystkie przechodzą. W CI działa 72 z nich
+(150 przypadków), a 2 testy wydajności uruchamiam lokalnie. Pokrycie gałęzi wynosi 95%, a Ruff i Bandit nie
 zgłaszają problemów.
 
 Syntetyczny korpus miał 300 przykładów z sekretami i 1000 bez sekretów w 10 kategoriach. W pierwszym
@@ -158,24 +158,26 @@ Hypothesis sprawdził 1000 losowych ciągów bajtów bez wyjątku i 700 przykła
 bez ujawnienia sekretu. Testy wydajności na moim MacBooku (Python 3.12) trwały 0,11 s i 0,03 s, licząc po
 trzy pomiary.
 
-Podczas pracy trafiłem na trzy prawdziwe defekty i wszystkie poprawiłem:
+Podczas pracy trafiłem na cztery prawdziwe defekty i wszystkie poprawiłem:
 
 - D-01: blok klucza prywatnego był zgłaszany cztery razy, bo linie z jego treścią wyglądały jak losowe tokeny.
 - D-02: UUID sklejony z sąsiednimi znakami (np. `request_id=…`) dawał fałszywe alarmy, 45 z 97.
 - D-03: pozostałe 52 alarmy dotyczyły długich identyfikatorów, adresów URL i ścieżek plików o wysokiej
   entropii. Poprawka, czyli filtr tokenów zbudowanych ze słów, ma swój koszt opisany w dzienniku.
+- D-04: na Pythonie 3.11 `baseline accept` nie widział ścieżki podanej po opcji `--reason`, bo `argparse`
+  w tej wersji inaczej przypisuje argumenty pozycyjne. Wykrył to dopiero CI, bo lokalnie na 3.12 testy przechodziły.
 
 Szczegóły i hashe commitów są w [docs/dziennik_defektow.md](docs/dziennik_defektow.md).
 
-Decyzja to GO warunkowe. Wymagania o najwyższym priorytecie są spełnione i nie ma otwartych defektów.
-Nie w pełni oceniłem tylko REQ-08, bo lokalnie testuję na macOS z Pythonem 3.12, a CI na Linuksie
-z Pythonem 3.11 jeszcze się nie uruchomił.
+Decyzja to GO. Wszystkie kryteria akceptacji są spełnione i nie ma otwartych defektów, a REQ-08 potwierdził
+zielony przebieg CI na Linuksie z Pythonem 3.11 (lokalnie testuję na macOS z Pythonem 3.12).
 
 ## 7. Wnioski
 
-Narzędzie spełnia siedem z ośmiu kryteriów akceptacji, a ósme częściowo. Recall całkowity (95,67%) jest
+Narzędzie spełnia wszystkie osiem kryteriów akceptacji. Recall całkowity (95,67%) jest
 tylko trochę powyżej progu. Najwięcej dały mi pomiary, bo testy jednostkowe przechodziły, a dopiero korpus
-pokazał prawie 10% fałszywych alarmów.
+pokazał prawie 10% fałszywych alarmów. CI wykrył też błąd zależny od wersji Pythona (D-04), którego
+lokalnie nie było widać.
 
 Najbardziej ryzykowne obszary:
 
