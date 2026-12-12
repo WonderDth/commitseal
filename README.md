@@ -1,7 +1,7 @@
 # CommitSeal: zarządzanie jakością narzędzia blokującego wycieki sekretów
 
 Projekt zaliczeniowy z przedmiotu Zarządzanie jakością (Uniwersytet Łódzki, WFiIS, semestr zimowy 2026/2027).
-Wymagania, ryzyka i plan testów napisałem przed kodem, co widać w historii commitów. Przypadki testowe są w
+Wymagania, ryzyka i plan testów napisałem przed kodem. Przypadki testowe są w
 [docs/przypadki_testowe.md](docs/przypadki_testowe.md), dziennik defektów w
 [docs/dziennik_defektow.md](docs/dziennik_defektow.md), surowe wyniki pomiarów w
 [docs/wyniki_surowe/](docs/wyniki_surowe/), a krótka mapa testów w [TESTY_PRZEWODNIK_PL.md](TESTY_PRZEWODNIK_PL.md).
