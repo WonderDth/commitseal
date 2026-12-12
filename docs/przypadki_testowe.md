@@ -5,7 +5,7 @@ Dodatkowo: poziom, technika i **docelowa nazwa testu pytest** (śledzalność RI
 
 Przypadki zaprojektowano **przed implementacją** (ETAP 1). Kolumny „rzeczywiste” i „status” uzupełniono
 w ETAPIE 8 (2026-12-11) na podstawie uruchomienia `python -m pytest -q <testy z kolumny „Test pytest”>`;
-liczba w nawiasie = zaliczone przypadki (z parametryzacją). Pełne wyjście: `docs/wyniki_surowe/pytest_pelny.txt`.
+liczba w nawiasie = zaliczone przypadki (z parametryzacją). Pełne wyjście: [`wyniki_surowe/pytest_pelny.txt`](wyniki_surowe/pytest_pelny.txt).
 
 Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helpers/fake_secrets.py`
 (budowane w runtime, stały seed) — **w repozytorium nie ma dosłownych sekretów**.
@@ -201,7 +201,7 @@ Fałszywe sekrety we wszystkich przypadkach pochodzą z generatora `tests/helper
 | Wymaganie | REQ-03 (R10), F7 |
 | Cel | Każde przejście z tabeli F7 działa zgodnie ze specyfikacją |
 | Warunki wstępne | Baseline w `tmp_path`, stała data `added` |
-| Dane | Sekwencje zdarzeń z tabeli ST1..ST6 (sekcja 5.3 README) |
+| Dane | ST1 NOWE + accept z uzasadnieniem; ST2 NOWE + accept bez uzasadnienia; ST3 NOWE + usunięcie sekretu; ST4 ZAAKCEPTOWANE + usunięcie; ST5 ZAAKCEPTOWANE + zmiana wartości; ST6 NIEAKTUALNE + powrót tego samego sekretu |
 | Kroki | Odtworzenie stanu początkowego → zdarzenie → skan / `baseline audit` |
 | Oczekiwane | Stany końcowe zgodne z tabelą; ST4/ST5 — wpis widoczny w `audit` jako NIEAKTUALNY; ST6 — ten sam fingerprint → ZAAKCEPTOWANE |
 | Rzeczywiste | ST1..ST6 i przejście niedozwolone zgodne z tabelą F7 (7/7 PASS) |

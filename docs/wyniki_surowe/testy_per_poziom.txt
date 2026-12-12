@@ -1,7 +1,0 @@
-# Liczba testów per poziom (python -m pytest --collect-only -q <katalog>)  (2026-12-11 18:31)
-tests/unit: 308 tests collected in 0.44s
-tests/integration: 17 tests collected in 0.36s
-tests/property: 6 tests collected in 0.38s
-tests/bdd: 7 tests collected in 0.35s
-tests/perf: 5 tests collected in 0.35s
-w tym E2E (tests/integration/test_e2e_hook.py): 8 tests collected in 0.35s
