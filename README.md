@@ -14,6 +14,16 @@ python -m pytest -q
 python -m commitseal scan .
 ```
 
+Na Windows (PowerShell) potrzebny jest Python 3.11+ i zainstalowany git:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt
+py -m pytest -q
+py -m commitseal scan .
+```
+
 To narzędzie demonstracyjne i nie zastąpi profesjonalnego skanera sekretów.
 
 ## 1. Opis systemu
