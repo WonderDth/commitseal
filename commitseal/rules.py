@@ -1,7 +1,7 @@
-"""F1 — reguły wykrywania sekretów. JEDNO źródło prawdy o regułach.
+"""Reguły wykrywania sekretów, jedyne miejsce, w którym są zdefiniowane.
 
-Dodanie reguły = dopisanie jednego wpisu do RULES (REQ-07).
-Wszystkie wzorce są liniowe (brak zagnieżdżonych kwantyfikatorów) — ochrona przed ReDoS (R5).
+Nowa reguła to jeden wpis w RULES (REQ-07). Wzorce są liniowe, bez zagnieżdżonych
+kwantyfikatorów, żeby uniknąć ReDoS (R5).
 """
 
 import re
@@ -10,7 +10,7 @@ from enum import Enum
 
 
 class RuleKind(str, Enum):
-    """Typ reguły — decyduje o polityce (F6)."""
+    """Typ reguły, od którego zależy werdykt polityki."""
 
     VENDOR = "DOSTAWCA"       # ścisły format klucza konkretnego dostawcy, wysoka precyzja
     GENERIC = "GENERYCZNE"    # heurystyka, niższa precyzja

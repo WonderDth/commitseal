@@ -1,4 +1,4 @@
-"""F3 — wykluczenia HIGH_ENTROPY i placeholdery (TC-04, TC-05)."""
+"""Wykluczenia HIGH_ENTROPY i placeholdery (TC-04, TC-05)."""
 
 import pytest
 
@@ -29,7 +29,7 @@ EXCLUDED_TOKEN_BUILDERS = {
 }
 
 
-# ---------------------------------------------------------------- TC-04
+# TC-04
 
 
 @pytest.mark.parametrize("name", EXCLUDED_TOKEN_BUILDERS)
@@ -71,7 +71,7 @@ def test_high_entropy_exclusion_data_uri_line(rng):
     ],
 )
 def test_embedded_uuid_or_hex_is_not_reported(template, rng):
-    # Arrange — D-02: UUID/hex sklejony z sąsiednimi znakami tokenu
+    # Arrange, D-02: UUID/hex sklejony z sąsiednimi znakami tokenu
     line = template.format(u=fs.uuid_string(rng), h=fs.hex_string(rng, 40))
     # Act
     rule_ids = _rule_ids(line)
@@ -80,12 +80,12 @@ def test_embedded_uuid_or_hex_is_not_reported(template, rng):
 
 
 def test_secret_next_to_embedded_uuid_is_still_reported(rng):
-    # Arrange — wycięcie UUID nie może ukryć sekretu, który z nim sąsiaduje
+    # Arrange, wycięcie UUID nie może ukryć sekretu, który z nim sąsiaduje
     token = fs.high_entropy_token(rng)
     line = f"path = {fs.uuid_string(rng)}/{token}"
     # Act
     findings = [f for f in scan_text(line) if f.rule_id == "HIGH_ENTROPY"]
-    # Assert — znalezisko wskazuje dokładnie sekret (bez separatora „/”)
+    # Assert, znalezisko wskazuje dokładnie sekret (bez separatora „/”)
     assert [f.secret for f in findings] == [token]
     assert findings[0].column == line.index(token) + 1
 
@@ -105,7 +105,7 @@ def test_split_known_formats_offsets(rng):
     assert split_known_formats(token) == [(0, "abc"), (len(token) - 5, "defgh")]
 
 
-# Literalne identyfikatory/ścieżki — nie są sekretami; każdy ma entropię ≥ 4.0 bit/znak.
+# Literalne identyfikatory/ścieżki, nie są sekretami; każdy ma entropię ≥ 4.0 bit/znak.
 WORD_TOKENS = [
     "/clientRequestRegionCacheHandlerReport",
     "BILLING_NUMBER_BUFFER_VALIDATE_USER_CACHE_UPDATE",
@@ -117,7 +117,7 @@ WORD_TOKENS = [
 
 @pytest.mark.parametrize("token", WORD_TOKENS)
 def test_word_built_token_is_not_reported(token):
-    # Arrange — D-03: bez filtra te tokeny przekraczały próg entropii
+    # Arrange, D-03: bez filtra te tokeny przekraczały próg entropii
     assert shannon_entropy(token) >= 4.0
     # Act
     rule_ids = _rule_ids(f"value = {token}")
@@ -129,9 +129,9 @@ def test_word_built_token_is_not_reported(token):
 @pytest.mark.parametrize(
     ("token", "expected"),
     [
-        ("abcdEfgh", False),     # śr. długość słowa 4.0 — poniżej progu
-        ("abcdEfghi", True),     # śr. 4.5 — na granicy
-        ("abcdeFghij", True),    # śr. 5.0 — powyżej
+        ("abcdEfgh", False),     # śr. długość słowa 4.0, poniżej progu
+        ("abcdEfghi", True),     # śr. 4.5, na granicy
+        ("abcdeFghij", True),    # śr. 5.0, powyżej
         ("1234/5678", False),    # brak liter
     ],
 )
@@ -141,11 +141,11 @@ def test_looks_like_words_boundary(token, expected):
 
 
 def test_random_mixed_case_tokens_are_rarely_word_like(rng):
-    # Arrange — 2000 losowych tokenów alfanumerycznych długości 20–64
+    # Arrange, 2000 losowych tokenów alfanumerycznych długości 20–64
     tokens = [fs.random_password(rng, rng.randint(20, 64)) for _ in range(2000)]
     # Act
     word_like = sum(looks_like_words(t) for t in tokens)
-    # Assert — koszt filtra dla losowych kluczy mieszanych liter: ≤ 0,5%
+    # Assert, koszt filtra dla losowych kluczy mieszanych liter: ≤ 0,5%
     assert word_like / len(tokens) <= 0.005
 
 
@@ -157,7 +157,7 @@ def test_random_token_is_not_excluded(rng):
 
 
 def test_word_metadata_is_not_a_data_uri(rng):
-    # Arrange — „metadata:” zawiera „data:”, ale nie jest data URI
+    # Arrange, „metadata:” zawiera „data:”, ale nie jest data URI
     token = fs.high_entropy_token(rng)
     line = f"metadata: {token}"
     # Act
@@ -168,7 +168,7 @@ def test_word_metadata_is_not_a_data_uri(rng):
 
 
 def test_word_ending_with_data_is_not_a_data_uri(rng):
-    # Arrange — zabicie mutanta M16: bez \b „userdata:text/plain,” wyglądałoby jak data URI
+    # Arrange, zabicie mutanta M16: bez \b „userdata:text/plain,” wyglądałoby jak data URI
     token = fs.high_entropy_token(rng)
     line = f"userdata:text/plain,{token}"
     # Act
@@ -178,7 +178,7 @@ def test_word_ending_with_data_is_not_a_data_uri(rng):
     assert "HIGH_ENTROPY" in rule_ids
 
 
-# ---------------------------------------------------------------- TC-05
+# TC-05
 
 PLACEHOLDER_VALUES = [
     "",
@@ -222,7 +222,7 @@ def test_random_password_is_not_placeholder(rng):
 
 
 def test_template_must_wrap_whole_value(rng):
-    # Arrange — „${” w środku wartości nie czyni jej szablonem
+    # Arrange, „${” w środku wartości nie czyni jej szablonem
     value = fs.random_password(rng, 10) + "${X}"
     # Act / Assert
     assert is_placeholder(value) is False

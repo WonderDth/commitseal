@@ -1,4 +1,4 @@
-"""F2 — entropia Shannona i decyzja o wysokiej entropii (TC-03)."""
+"""Entropia Shannona i decyzja o wysokiej entropii (TC-03)."""
 
 import math
 import string
@@ -23,7 +23,7 @@ FIFTEEN_CHARS = string.ascii_lowercase[:15]
     ids=["pusty", "jeden_znak", "dwa_znaki_po_rowno", "16_znakow_po_rowno"],
 )
 def test_shannon_entropy_known_values(text, expected):
-    # Arrange — dane w parametrach
+    # Arrange, dane w parametrach
     # Act
     result = shannon_entropy(text)
     # Assert
@@ -33,7 +33,7 @@ def test_shannon_entropy_known_values(text, expected):
 def test_shannon_entropy_is_never_negative_zero():
     # Act
     result = shannon_entropy("aaaa")
-    # Assert — brak „-0.0” w wyjściu
+    # Assert, brak „-0.0” w wyjściu
     assert math.copysign(1.0, result) == 1.0
 
 
@@ -62,7 +62,7 @@ def test_default_threshold_is_four_bits():
 
 
 def test_fifteen_equal_chars_are_below_threshold():
-    # Arrange — 15 różnych znaków po równo ≈ 3.907 bit/znak
+    # Arrange, 15 różnych znaków po równo ≈ 3.907 bit/znak
     text = FIFTEEN_CHARS * 2
     # Act
     entropy = shannon_entropy(text)
@@ -81,11 +81,11 @@ def test_sixteen_equal_chars_reach_threshold():
 
 
 def test_float_noise_on_boundary_is_rounded():
-    # Arrange — wartość „prawie 4.0” z błędem zaokrągleń float
+    # Arrange, wartość „prawie 4.0” z błędem zaokrągleń float
     entropy = 4.0 - 1e-12
     # Act
     result = is_high_entropy(entropy, 30)
-    # Assert — round(·, 6) traktuje ją jak 4.0
+    # Assert, round(·, 6) traktuje ją jak 4.0
     assert result is True
 
 

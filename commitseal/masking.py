@@ -1,4 +1,4 @@
-"""F5 — maskowanie sekretów. Pełna wartość sekretu NIGDY nie trafia do wyjścia (REQ-03)."""
+"""Maskowanie sekretów: pełna wartość nigdy nie trafia do wyjścia (REQ-03)."""
 
 from commitseal.config import MASK_MIN_LENGTH_TO_REVEAL, MASK_VISIBLE_CHARS
 

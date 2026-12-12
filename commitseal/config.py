@@ -1,4 +1,4 @@
-"""Konfiguracja: wszystkie stałe domyślne w jednym miejscu + ustawienia skanu (F10)."""
+"""Stałe domyślne w jednym miejscu i ustawienia skanu."""
 
 import math
 from collections.abc import Mapping
@@ -6,34 +6,34 @@ from dataclasses import dataclass
 
 from commitseal.errors import ConfigError
 
-# F2 — entropia
+# Entropia
 ENTROPY_THRESHOLD = 4.0          # bit/znak
 ENTROPY_PRECISION = 6            # miejsca po przecinku przy porównaniu (float na granicy)
-MIN_ENTROPY_TOKEN_LENGTH = 20    # krótsze tokeny nie są oceniane
+MIN_ENTROPY_TOKEN_LENGTH = 20
 WORD_LIKE_MIN_AVG_PART = 4.5     # średnia długość „słowa” w tokenie, od której token uznajemy
-                                 # za zbudowany ze słów (identyfikator, URL, ścieżka) — F3, D-03
+                                 # za zbudowany ze słów (identyfikator, URL, ścieżka), D-03
 
-# F1 — reguła GENERIC_ASSIGNMENT
+# Reguła GENERIC_ASSIGNMENT
 GENERIC_MIN_VALUE_LENGTH = 8
 
-# F5 — maskowanie
-MASK_VISIBLE_CHARS = 4           # ile pierwszych znaków sekretu wolno pokazać
+# Maskowanie
+MASK_VISIBLE_CHARS = 4
 MASK_MIN_LENGTH_TO_REVEAL = 8    # krótsze sekrety: zero widocznych znaków
 
-# F4 — pliki
+# Pliki
 BINARY_SNIFF_BYTES = 8192        # NUL w indeksach 0..8191 → plik binarny
 MAX_FILE_BYTES = 1_048_576       # 1 MiB; większe pliki pomijane z ostrzeżeniem
 SKIPPED_DIRS = frozenset(
     {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
 )
 
-# F6 — znacznik wyjątku w linii
+# Znacznik wyjątku w linii
 IGNORE_MARKER = "commitseal:ignore"
 
 
 @dataclass(frozen=True)
 class ScanSettings:
-    """Parametry skanu, które można zmienić konfiguracją (F10)."""
+    """Parametry skanu, które można zmienić zmiennymi środowiskowymi."""
 
     entropy_threshold: float = ENTROPY_THRESHOLD
     max_file_bytes: int = MAX_FILE_BYTES
@@ -42,7 +42,7 @@ class ScanSettings:
 DEFAULT_SETTINGS = ScanSettings()
 
 
-# F10 — zmienne środowiskowe
+# Zmienne środowiskowe
 ENV_ENTROPY_THRESHOLD = "COMMITSEAL_ENTROPY_THRESHOLD"
 ENV_MAX_FILE_BYTES = "COMMITSEAL_MAX_FILE_BYTES"
 

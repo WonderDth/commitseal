@@ -1,6 +1,6 @@
-"""F7 — baseline: świadomie zaakceptowane wyjątki.
+"""Baseline, czyli świadomie zaakceptowane wyjątki.
 
-W pliku zapisujemy tylko fingerprint (skrót), nigdy samego sekretu (ryzyko R10).
+W pliku zapisujemy tylko fingerprint, nigdy sam sekret (ryzyko R10).
 """
 
 import hashlib
@@ -65,7 +65,7 @@ def accept(
     reason: str | None,
     today: date,
 ) -> Baseline:
-    """NOWE → ZAAKCEPTOWANE. Bez uzasadnienia lub dla nieznanego fingerprintu — odmowa."""
+    """Przejście NOWE → ZAAKCEPTOWANE; bez uzasadnienia lub dla nieznanego fingerprintu odmowa."""
     if reason is None or not reason.strip():
         raise BaselineError("wymagane uzasadnienie wyjątku: --reason \"…\"")
     match = next((f for f in findings if fingerprint(f.rule_id, f.secret) == target), None)
@@ -90,12 +90,12 @@ def classify(baseline: Baseline, current: Collection[str]) -> dict[str, FindingS
 
 
 def audit(baseline: Baseline, current: Collection[str]) -> list[BaselineEntry]:
-    """Wpisy NIEAKTUALNE — sekret zniknął z kodu albo zmienił wartość."""
+    """Wpisy NIEAKTUALNE, czyli takie, których sekret zniknął z kodu albo zmienił wartość."""
     present = set(current)
     return [entry for entry in baseline.entries if entry.fingerprint not in present]
 
 
-# ---------------------------------------------------------------- plik
+# Plik
 
 
 def _parse_entry(raw: object) -> BaselineEntry:

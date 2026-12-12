@@ -1,6 +1,6 @@
-"""BDD (pytest-bdd): tablica decyzyjna F6 jako Scenario Outline, kroki wywołują prawdziwe CLI.
+"""BDD (pytest-bdd): tablica decyzyjna jako Scenario Outline, kroki wywołują prawdziwe CLI.
 
-Pakiet `pytest-bdd` jest opcjonalny (`requirements-optional.txt`) — bez niego moduł jest pomijany.
+Pakiet `pytest-bdd` jest opcjonalny (`requirements-optional.txt`); bez niego moduł jest pomijany.
 """
 
 import json

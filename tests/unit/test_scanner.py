@@ -1,4 +1,4 @@
-"""F4 — skaner tekstu, bajtów i plików (TC-08, TC-09, TC-10)."""
+"""Skaner tekstu, bajtów i plików (TC-08, TC-09, TC-10)."""
 
 import pytest
 
@@ -18,7 +18,7 @@ def _ids(findings):
     return [f.rule_id for f in findings]
 
 
-# ---------------------------------------------------------------- tekst
+# Tekst
 
 
 def test_empty_text_has_no_findings():
@@ -65,7 +65,7 @@ def test_high_entropy_token_is_reported(rng):
 
 
 def test_entropy_threshold_comes_from_settings(rng):
-    # Arrange — token o entropii dokładnie 5.0
+    # Arrange, token o entropii dokładnie 5.0
     token = fs.high_entropy_token(rng, 32)
     settings = ScanSettings(entropy_threshold=5.1)
     # Act
@@ -104,13 +104,13 @@ def test_private_key_block_reports_header_only(rng):
     block = fs.private_key_block(rng)
     # Act
     findings = scan_text(block)
-    # Assert — linie base64 z treścią klucza nie są osobnymi znaleziskami
+    # Assert, linie base64 z treścią klucza nie są osobnymi znaleziskami
     assert _ids(findings) == ["PRIVATE_KEY"]
     assert findings[0].masked == fs.private_key_header()
 
 
 def test_private_key_in_single_line_json_reports_header_only(rng):
-    # Arrange — PEM zapisany w jednej linii z „\\n” (np. plik JSON z kluczem konta usługi)
+    # Arrange, PEM zapisany w jednej linii z „\\n” (np. plik JSON z kluczem konta usługi)
     block = fs.private_key_block(rng).replace("\n", "\\n")
     # Act
     findings = scan_text(f'{{"private_key": "{block}"}}')
@@ -124,22 +124,22 @@ def test_detection_resumes_after_private_key_block(rng):
     text = fs.private_key_block(rng, lines=2) + f"\nvalue = {token}\n"
     # Act
     findings = scan_text(text)
-    # Assert — linie: 1 nagłówek, 2–3 treść, 4 stopka, 5 token
+    # Assert, linie: 1 nagłówek, 2–3 treść, 4 stopka, 5 token
     assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
 
 
 def test_bare_token_right_after_pem_footer_is_reported(rng):
-    # Arrange — zabicie mutanta M17: linia z samym tokenem (wygląda jak base64) tuż po stopce
+    # Arrange, zabicie mutanta M17: linia z samym tokenem (wygląda jak base64) tuż po stopce
     token = fs.high_entropy_token(rng)
     text = fs.private_key_block(rng, lines=2) + f"\n{token}\n"
     # Act
     findings = scan_text(text)
-    # Assert — stopka kończy blok, więc token w linii 5 jest zgłoszony
+    # Assert, stopka kończy blok, więc token w linii 5 jest zgłoszony
     assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
 
 
 def test_header_without_footer_does_not_hide_later_secrets(rng):
-    # Arrange — sam nagłówek (np. w kodzie sprawdzającym format), potem zwykły kod
+    # Arrange, sam nagłówek (np. w kodzie sprawdzającym format), potem zwykły kod
     token = fs.high_entropy_token(rng)
     text = f"HEADER = '{fs.private_key_header()}'\nprint(HEADER)\nvalue = {token}\n"
     # Act
@@ -168,7 +168,7 @@ def test_finding_repr_does_not_leak_secret(rng):
     assert finding.masked == key[:4] + "…(20 znaków)"
 
 
-# ---------------------------------------------------------------- TC-08 binaria
+# TC-08 binaria
 
 
 def _key_line(rng):
@@ -199,7 +199,7 @@ def test_binary_detection_window(nul_index, expected_status, rng):
     assert _ids(result.findings) == expected_ids
 
 
-# ---------------------------------------------------------------- TC-09 rozmiar
+# TC-09 rozmiar
 
 
 def _payload_of_size(size, rng):
@@ -242,7 +242,7 @@ def test_size_limit_comes_from_settings(rng):
     assert result.status is FileStatus.SKIPPED_TOO_LARGE
 
 
-# ---------------------------------------------------------------- TC-10 kodowania
+# TC-10 kodowania
 
 
 def test_encodings_line_and_column_bom(rng):
@@ -251,7 +251,7 @@ def test_encodings_line_and_column_bom(rng):
     data = b"\xef\xbb\xbf" + f"x = {key}\n".encode()
     # Act
     (finding,) = scan_bytes(data, "bom.txt").findings
-    # Assert — BOM nie przesuwa kolumny
+    # Assert, BOM nie przesuwa kolumny
     assert (finding.line, finding.column) == (1, 5)
 
 
@@ -267,19 +267,19 @@ def test_encodings_line_and_column_crlf(rng):
 
 
 def test_encodings_line_and_column_cp1250(rng):
-    # Arrange — plik w cp1250 nie jest poprawnym UTF-8
+    # Arrange, plik w cp1250 nie jest poprawnym UTF-8
     key = fs.aws_access_key(rng)
     data = f"zażółć gęślą jaźń\nx = {key}\n".encode("cp1250")
     # Act
     result = scan_bytes(data, "pl.txt")
-    # Assert — brak wyjątku, poprawny numer linii
+    # Assert, brak wyjątku, poprawny numer linii
     assert result.status is FileStatus.SCANNED
     assert [(f.rule_id, f.line, f.column) for f in result.findings] == [
         ("AWS_ACCESS_KEY", 2, 5)
     ]
 
 
-# ---------------------------------------------------------------- katalogi
+# Katalogi
 
 
 def test_skipped_dirs_constant():

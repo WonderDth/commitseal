@@ -1,4 +1,4 @@
-"""F6 — polityka: tablica decyzyjna BLOCK / WARN / IGNORE."""
+"""Polityka: tablica decyzyjna BLOCK / WARN / IGNORE."""
 
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
@@ -21,10 +21,9 @@ SEVERITY = {RuleKind.VENDOR: "HIGH", RuleKind.GENERIC: "MEDIUM"}
 
 
 def decide(kind: RuleKind, in_baseline: bool, has_marker: bool, strict: bool) -> Verdict:
-    """Tablica decyzyjna F6 (TD1..TD7).
+    """Tablica decyzyjna TD1..TD7.
 
-    Znacznik inline nie działa dla kluczy dostawców (TD2) — za łatwo go nadużyć;
-    wyjątek dla klucza dostawcy wymaga baseline z uzasadnieniem.
+    Znacznik inline nie działa dla kluczy dostawców (TD2), bo za łatwo go nadużyć.
     """
     if in_baseline:                      # TD3, TD7
         return Verdict.IGNORE

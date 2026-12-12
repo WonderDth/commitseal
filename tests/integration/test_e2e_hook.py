@@ -21,7 +21,7 @@ def _has_commit(repo):
     return git(repo, "rev-parse", "--verify", "-q", "HEAD", check=False).returncode == 0
 
 
-# ---------------------------------------------------------------- install-hook
+# install-hook
 
 
 def test_install_hook_creates_executable_script(git_repo, run_cli):
@@ -37,13 +37,13 @@ def test_install_hook_creates_executable_script(git_repo, run_cli):
 
 
 def test_install_hook_refuses_to_overwrite_existing_hook(git_repo, run_cli):
-    # Arrange — cudzy hook już istnieje
+    # Arrange, cudzy hook już istnieje
     hook = _hook_path(git_repo)
     hook.parent.mkdir(parents=True, exist_ok=True)
     hook.write_text("#!/bin/sh\necho cudzy hook\n", encoding="utf-8")
     # Act
     result = run_cli("install-hook")
-    # Assert — nie niszczymy cudzej konfiguracji
+    # Assert, nie niszczymy cudzej konfiguracji
     assert result.code == 2
     assert "--force" in result.err
     assert "cudzy hook" in hook.read_text(encoding="utf-8")
@@ -77,7 +77,7 @@ def test_install_hook_outside_repository_is_error(tmp_path, monkeypatch, run_cli
     assert result.code == 2
 
 
-# ---------------------------------------------------------------- prawdziwy git commit
+# Prawdziwy git commit
 
 
 def test_commit_blocked_by_hook(git_repo, run_cli, hook_env, rng):
@@ -88,7 +88,7 @@ def test_commit_blocked_by_hook(git_repo, run_cli, hook_env, rng):
     git(git_repo, "add", "config.py")
     # Act
     commit = git(git_repo, "commit", "-m", "dodaj konfiguracje", check=False, env=hook_env)
-    # Assert — commit odrzucony, historia pusta, sekret zamaskowany w komunikacie
+    # Assert, commit odrzucony, historia pusta, sekret zamaskowany w komunikacie
     output = commit.stdout + commit.stderr
     assert commit.returncode != 0
     assert not _has_commit(git_repo)
@@ -109,7 +109,7 @@ def test_clean_commit_passes_hook(git_repo, run_cli, hook_env):
 
 
 def test_commit_passes_after_secret_removed_from_index(git_repo, run_cli, hook_env, rng):
-    # Arrange — pierwsza próba zablokowana, programista poprawia plik i dodaje go ponownie
+    # Arrange, pierwsza próba zablokowana, programista poprawia plik i dodaje go ponownie
     assert run_cli("install-hook").code == 0
     path = git_repo / "config.py"
     path.write_text(f"KEY = {fs.aws_access_key(rng)}\n", encoding="utf-8")
@@ -126,7 +126,7 @@ def test_commit_passes_after_secret_removed_from_index(git_repo, run_cli, hook_e
 
 
 def test_hook_fails_closed_on_tool_error(git_repo, run_cli, hook_env):
-    # Arrange — zła konfiguracja w środowisku hooka → kod 2 → commit zablokowany
+    # Arrange, zła konfiguracja w środowisku hooka → kod 2 → commit zablokowany
     assert run_cli("install-hook").code == 0
     (git_repo / "app.py").write_text("print('czysto')\n", encoding="utf-8")
     git(git_repo, "add", "app.py")

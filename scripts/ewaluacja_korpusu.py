@@ -2,7 +2,7 @@
 """Ewaluacja jakości wykrywania na korpusie syntetycznym (REQ-01, REQ-02).
 
 Korpus jest generowany deterministycznie (seed 2026) z fałszywych sekretów budowanych
-w runtime (`tests/helpers/fake_secrets.py`) — w repozytorium nie ma żadnego sekretu.
+w runtime (`tests/helpers/fake_secrets.py`), więc w repozytorium nie ma żadnego sekretu.
 
 Pozytywne (≥ 300): 5 reguł DOSTAWCA × 40 + 50 haseł w przypisaniach + 50 tokenów wysokiej entropii.
 Negatywne (≥ 800): 10 kategorii × 100.
@@ -80,11 +80,11 @@ class Sample:
     positive: bool
     text: str
     template: str
-    expected_rule: str | None = None   # dla reguł DOSTAWCA — wymagana konkretna reguła
+    expected_rule: str | None = None   # dla reguł DOSTAWCA musi trafić konkretna reguła
     secret: str | None = None          # tylko do maskowania w raporcie
 
 
-# ---------------------------------------------------------------- pomocnicze
+# Pomocnicze
 
 
 def _words(rng: random.Random, low: int, high: int, vocab: tuple | list = WORDS) -> list[str]:
@@ -108,7 +108,7 @@ def _password(rng: random.Random) -> str:
             return value
 
 
-# ---------------------------------------------------------------- pozytywne
+# Pozytywne
 
 VENDOR_CONTEXTS = (
     'AWS_KEY = "{s}"',
@@ -211,7 +211,7 @@ def _entropy_samples(rng: random.Random) -> list[Sample]:
     return samples
 
 
-# ---------------------------------------------------------------- negatywne
+# Negatywne
 
 
 def _neg_git_sha(rng):
@@ -326,7 +326,7 @@ def _negative_samples(rng: random.Random) -> list[Sample]:
 
 
 def build_corpus(seed: int = SEED) -> list[Sample]:
-    """Cały korpus — deterministyczny dla danego seeda."""
+    """Cały korpus, deterministyczny dla danego seeda."""
     rng = random.Random(seed)
     return [
         *_vendor_samples(rng),
@@ -336,7 +336,7 @@ def build_corpus(seed: int = SEED) -> list[Sample]:
     ]
 
 
-# ---------------------------------------------------------------- ewaluacja
+# Ewaluacja
 
 
 def _ratio(numerator: int, denominator: int) -> float:
@@ -422,7 +422,7 @@ def _report(
     }
 
 
-# ---------------------------------------------------------------- CLI
+# CLI
 
 
 def _print_stats(corpus: list[Sample]) -> None:

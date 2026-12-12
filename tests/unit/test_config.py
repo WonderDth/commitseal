@@ -1,4 +1,4 @@
-"""F10 — konfiguracja ze zmiennych środowiskowych (fail-closed)."""
+"""Konfiguracja ze zmiennych środowiskowych (fail-closed)."""
 
 import pytest
 
@@ -38,7 +38,7 @@ def test_valid_entropy_threshold(raw, expected):
 
 @pytest.mark.parametrize("raw", ["abc", "-1", "0", "", "nan", "inf", "4,5"])
 def test_invalid_entropy_threshold(raw):
-    # Act / Assert — brak cichego powrotu do wartości domyślnej
+    # Act / Assert, brak cichego powrotu do wartości domyślnej
     with pytest.raises(ConfigError, match=ENV_ENTROPY_THRESHOLD):
         load_settings({ENV_ENTROPY_THRESHOLD: raw})
 

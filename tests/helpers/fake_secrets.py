@@ -1,8 +1,8 @@
 """Generator FAŁSZYWYCH sekretów do testów i korpusu.
 
 Wszystkie wartości są budowane w runtime (prefiks + losowe znaki z `random.Random(seed)`).
-W repozytorium nie ma żadnego dosłownego sekretu — dzięki temu GitHub push protection
-nie blokuje pushu, a CommitSeal skanuje własne repo na czysto (dogfooding, ryzyko R11).
+W repozytorium nie ma żadnego dosłownego sekretu, więc GitHub push protection nie blokuje
+pushu, a CommitSeal skanuje własne repo na czysto (dogfooding, ryzyko R11).
 """
 
 import base64
@@ -23,7 +23,7 @@ STRIPE_BODY_LEN = 24
 HIGH_ENTROPY_LEN = 32
 PEM_LINE_LEN = 64
 
-# Znaczniki placeholderów ze specyfikacji F3 — losowe hasło nie może ich zawierać,
+# Losowe hasło nie może zawierać znaczników placeholderów (te same co w filters.py),
 # inaczej przykład „pozytywny” byłby w rzeczywistości placeholderem.
 _PLACEHOLDER_MARKERS = (
     "changeme", "example", "placeholder", "your_", "twoj", "dummy", "xxxx", "****", "todo",

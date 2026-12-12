@@ -1,4 +1,4 @@
-"""F9 — interfejs wiersza poleceń i kody wyjścia (0 / 1 / 2, fail-closed)."""
+"""Interfejs wiersza poleceń i kody wyjścia 0 / 1 / 2 (fail-closed)."""
 
 import argparse
 import json
@@ -43,7 +43,7 @@ class _ParseExit(Exception):
         self.code = code
 
 
-# ---------------------------------------------------------------- parser
+# Parser
 
 
 def _add_common(parser: argparse.ArgumentParser) -> None:
@@ -88,7 +88,7 @@ def _parse(argv: Sequence[str] | None, ctx: Context) -> argparse.Namespace:
             raise _ParseExit(exc.code if isinstance(exc.code, int) else EXIT_ERROR) from exc
 
 
-# ---------------------------------------------------------------- zbieranie wyników
+# Zbieranie wyników
 
 
 def _scan_staged(settings: ScanSettings, runner: gitio.GitRunner) -> list[ScanResult]:
@@ -118,7 +118,7 @@ def _all_findings(results: list[ScanResult]) -> list[Finding]:
     return [finding for result in results for finding in result.findings]
 
 
-# ---------------------------------------------------------------- raport
+# Raport
 
 
 def format_finding(item: EvaluatedFinding) -> str:
@@ -186,7 +186,7 @@ def _report_text(items: list[EvaluatedFinding], summary: dict, out: TextIO) -> N
     )
 
 
-# ---------------------------------------------------------------- komendy
+# Komendy
 
 
 def _cmd_scan(args: argparse.Namespace, ctx: Context) -> int:
@@ -267,7 +267,7 @@ def main(
         print(f"CommitSeal: błąd: {exc} — commit zablokowany (kod 2)", file=ctx.err)
         return EXIT_ERROR
     except Exception as exc:  # fail-closed: każdy nieobsłużony wyjątek blokuje commit
-        # Treści wyjątku NIE wypisujemy — mogłaby zawierać fragment pliku z sekretem.
+        # Treści wyjątku nie wypisujemy, bo mogłaby zawierać fragment pliku z sekretem.
         print(
             f"CommitSeal: błąd wewnętrzny ({type(exc).__name__}) — commit zablokowany (kod 2)",
             file=ctx.err,

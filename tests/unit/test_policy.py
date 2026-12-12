@@ -1,4 +1,4 @@
-"""F6 — polityka: tablica decyzyjna (TC-11)."""
+"""Polityka: tablica decyzyjna (TC-11)."""
 
 import dataclasses
 import itertools
@@ -15,7 +15,7 @@ ANY = None  # „dowolny” w tablicy decyzyjnej
 
 VENDOR, GENERIC = RuleKind.VENDOR, RuleKind.GENERIC
 
-# (ID, typ reguły, w baseline?, znacznik w linii?, --strict?, wynik) — wiersze tabeli F6
+# Wiersze tablicy decyzyjnej: (ID, typ reguły, w baseline?, znacznik w linii?, --strict?, wynik)
 DECISION_TABLE = [
     ("TD1", VENDOR, False, False, ANY, Verdict.BLOCK),
     ("TD2", VENDOR, False, True, ANY, Verdict.BLOCK),
@@ -38,7 +38,7 @@ def _expand(value):
     ids=[row[0] for row in DECISION_TABLE],
 )
 def test_decision_table(kind, in_baseline, has_marker, strict, expected):
-    # Arrange — każda wartość „dowolny” rozwinięta do obu wariantów
+    # Arrange, każda wartość „dowolny” rozwinięta do obu wariantów
     combinations = itertools.product(_expand(in_baseline), _expand(has_marker), _expand(strict))
     for baseline_value, marker_value, strict_value in combinations:
         # Act
@@ -48,12 +48,12 @@ def test_decision_table(kind, in_baseline, has_marker, strict, expected):
 
 
 def test_decision_table_covers_all_condition_combinations():
-    # Arrange — 2 typy × 2^3 warunki = 16 kombinacji
+    # Arrange, 2 typy × 2^3 warunki = 16 kombinacji
     covered = set()
     for _, kind, in_baseline, has_marker, strict, _ in DECISION_TABLE:
         for combo in itertools.product(_expand(in_baseline), _expand(has_marker), _expand(strict)):
             covered.add((kind, *combo))
-    # Assert — tablica jest kompletna i reguły się nie nakładają
+    # Assert, tablica jest kompletna i reguły się nie nakładają
     assert len(covered) == 16
     total_rows = sum(
         len(_expand(b)) * len(_expand(m)) * len(_expand(s)) for _, _, b, m, s, _ in DECISION_TABLE
@@ -66,7 +66,7 @@ def _evaluate_line(line, accepted=(), strict=False):
 
 
 def test_inline_marker_on_vendor_key_explains_baseline(rng):
-    # Arrange — TD2: znacznik inline nie działa dla kluczy dostawców
+    # Arrange, TD2: znacznik inline nie działa dla kluczy dostawców
     key = fs.aws_access_key(rng)
     # Act
     (item,) = _evaluate_line(f"x = {key}  # commitseal:ignore")
@@ -131,7 +131,7 @@ def test_has_blocking(verdicts, expected, rng):
 def test_hint_tells_what_to_do(line_builder, expected_phrases, rng):
     # Act
     (item,) = _evaluate_line(line_builder(rng))
-    # Assert — REQ-06: instrukcja naprawy z gotowym fingerprintem
+    # Assert, REQ-06: instrukcja naprawy z gotowym fingerprintem
     for phrase in expected_phrases:
         assert phrase in item.hint
     assert item.fingerprint in item.hint

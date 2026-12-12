@@ -1,8 +1,8 @@
-"""F8 — komunikacja z Gitem przez WSTRZYKIWANY runner (testy podmieniają go na Mock).
+"""Komunikacja z Gitem przez wstrzykiwany runner, który testy podmieniają na Mock.
 
-Zasady: tylko lista argumentów, nigdy `shell=True` (SAST); treść plików z INDEKSU
-(`git show :ścieżka`), nie z dysku — inaczej sekret zastage'owany i usunięty z working
-tree przeszedłby przez hook (ryzyko R4).
+Zawsze lista argumentów, nigdy `shell=True`. Treść plików czytamy z indeksu
+(`git show :ścieżka`), a nie z dysku, bo inaczej sekret dodany do indeksu i usunięty
+z working tree przeszedłby przez hook (ryzyko R4).
 """
 
 import stat

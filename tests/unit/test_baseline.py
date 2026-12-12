@@ -1,4 +1,4 @@
-"""F7 — baseline: fingerprint, akceptacja, audyt, przejścia stanów (TC-12, TC-13)."""
+"""Baseline: fingerprint, akceptacja, audyt, przejścia stanów (TC-12, TC-13)."""
 
 import hashlib
 import json
@@ -21,7 +21,7 @@ from commitseal.errors import BaselineError
 from commitseal.scanner import scan_text
 from tests.helpers import fake_secrets as fs
 
-DAY = date(2026, 12, 11)  # data wstrzykiwana — determinizm testów
+DAY = date(2026, 12, 11)  # data wstrzykiwana, determinizm testów
 REASON = "klucz testowy do dokumentacji"
 
 
@@ -34,7 +34,7 @@ def _fp(finding):
     return fingerprint(finding.rule_id, finding.secret)
 
 
-# ---------------------------------------------------------------- fingerprint
+# Fingerprint
 
 
 def test_fingerprint_is_first_16_hex_of_sha256(rng):
@@ -55,7 +55,7 @@ def test_fingerprint_depends_on_rule_id(rng):
     assert fingerprint("GENERIC_ASSIGNMENT", secret) != fingerprint("HIGH_ENTROPY", secret)
 
 
-# ---------------------------------------------------------------- TC-12
+# TC-12
 
 
 @pytest.mark.parametrize("reason", [None, "", "   "], ids=["brak", "pusty", "spacje"])
@@ -103,7 +103,7 @@ def test_baseline_file_has_no_secret(rng, tmp_path):
     path = tmp_path / ".commitseal-baseline.json"
     # Act
     save_baseline(accept(Baseline(), [finding], _fp(finding), REASON, DAY), path)
-    # Assert — R10: plik zawiera tylko fingerprint
+    # Assert, R10: plik zawiera tylko fingerprint
     content = path.read_text(encoding="utf-8")
     assert key not in content
     assert key[4:] not in content
@@ -140,7 +140,7 @@ def test_load_missing_file_gives_empty_baseline(tmp_path):
     ids=["zly_json", "zly_typ", "brak_pol", "puste_uzasadnienie"],
 )
 def test_load_invalid_baseline_is_an_error(content, tmp_path):
-    # Arrange — fail-closed: zepsuty baseline to błąd, nie „pusty baseline”
+    # Arrange, fail-closed: zepsuty baseline to błąd, nie „pusty baseline”
     path = tmp_path / "b.json"
     path.write_text(content, encoding="utf-8")
     # Act / Assert
@@ -148,7 +148,7 @@ def test_load_invalid_baseline_is_an_error(content, tmp_path):
         load_baseline(path)
 
 
-# ---------------------------------------------------------------- TC-13 przejścia stanów
+# TC-13 przejścia stanów
 
 
 def test_state_transitions_st1_new_accepted_with_reason(rng):
@@ -175,7 +175,7 @@ def test_state_transitions_st2_new_accept_without_reason_stays_new(rng):
 
 
 def test_state_transitions_st3_new_removed_disappears(rng):
-    # Arrange — sekret był NOWY i zniknął z kodu: brak bieżących fingerprintów
+    # Arrange, sekret był NOWY i zniknął z kodu: brak bieżących fingerprintów
     current = set()
     # Act / Assert
     assert classify(Baseline(), current) == {}
@@ -206,7 +206,7 @@ def test_state_transitions_st5_accepted_value_changed(rng):
 
 
 def test_state_transitions_st6_stale_secret_returns_accepted(rng):
-    # Arrange — decyzja do dyskusji: ten sam sekret wraca → ten sam fingerprint
+    # Arrange, decyzja do dyskusji: ten sam sekret wraca → ten sam fingerprint
     key = fs.aws_access_key(rng)
     accepted = accept(Baseline(), [_finding(key)], _fp(_finding(key)), REASON, DAY)
     assert classify(accepted, set()) == {_fp(_finding(key)): FindingState.STALE}
@@ -218,7 +218,7 @@ def test_state_transitions_st6_stale_secret_returns_accepted(rng):
 
 
 def test_state_transitions_disallowed_accept_of_stale_entry(rng):
-    # Arrange — nie można „zaakceptować” fingerprintu, którego nie ma w bieżącym skanie
+    # Arrange, nie można „zaakceptować” fingerprintu, którego nie ma w bieżącym skanie
     old = _finding(fs.aws_access_key(rng))
     accepted = accept(Baseline(), [old], _fp(old), REASON, DAY)
     # Act / Assert

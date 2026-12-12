@@ -6,15 +6,15 @@ class CommitSealError(Exception):
 
 
 class ConfigError(CommitSealError):
-    """Niepoprawna konfiguracja (F10)."""
+    """Niepoprawna konfiguracja."""
 
 
 class BaselineError(CommitSealError):
-    """Niepoprawny plik baseline lub odmowa akceptacji (F7)."""
+    """Niepoprawny plik baseline lub odmowa akceptacji."""
 
 
 class GitError(CommitSealError):
-    """Błąd wywołania gita (F8)."""
+    """Błąd wywołania gita."""
 
 
 class GitNotFoundError(GitError):

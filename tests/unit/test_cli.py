@@ -1,4 +1,4 @@
-"""F9 — CLI jako system (TC-14, TC-15, TC-16, TC-21).
+"""CLI jako system (TC-14, TC-15, TC-16, TC-21).
 
 Kody wyjścia, format komunikatów, JSON, konfiguracja, Mock runnera gita, baseline.
 """
@@ -55,7 +55,7 @@ def _json_run(argv, **kwargs):
     return result, json.loads(result.out)
 
 
-# ---------------------------------------------------------------- kody wyjścia
+# Kody wyjścia
 
 
 def test_exit_code_0_for_clean_file(workdir):
@@ -97,7 +97,7 @@ def test_exit_code_1_for_warning_with_strict(workdir, rng):
 
 
 def test_internal_error_exit_code_2(workdir, monkeypatch, rng):
-    # Arrange — wyjątek wewnętrzny, którego komunikat zawiera sekret
+    # Arrange, wyjątek wewnętrzny, którego komunikat zawiera sekret
     key = fs.aws_access_key(rng)
     _write(workdir, "app.py", "x = 1\n")
 
@@ -107,7 +107,7 @@ def test_internal_error_exit_code_2(workdir, monkeypatch, rng):
     monkeypatch.setattr(scanner, "scan_paths", broken_scan)
     # Act
     result = run_cli(["scan", "app.py"])
-    # Assert — fail-closed i brak wycieku treści wyjątku
+    # Assert, fail-closed i brak wycieku treści wyjątku
     assert result.code == 2
     assert "błąd wewnętrzny" in result.err
     assert key[4:] not in result.err + result.out
@@ -145,11 +145,11 @@ def test_default_scan_path_is_current_directory(workdir, rng):
     assert result.code == 1
 
 
-# ---------------------------------------------------------------- REQ-06 format
+# REQ-06 format
 
 
 def test_finding_message_format(workdir, rng):
-    # Arrange — klucz w linii 2, kolumnie 7
+    # Arrange, klucz w linii 2, kolumnie 7
     key = fs.aws_access_key(rng)
     _write(workdir, "app.py", f"import os\naws = {key}\n")
     # Act
@@ -171,13 +171,13 @@ def test_too_large_file_is_reported_as_warning(workdir, rng):
     _write(workdir, "duzy.txt", f"key = {fs.aws_access_key(rng)}\n")
     # Act
     result = run_cli(["scan", "duzy.txt"], environ={"COMMITSEAL_MAX_FILE_BYTES": "10"})
-    # Assert — plik pominięty, ale NIE po cichu
+    # Assert, plik pominięty, ale NIE po cichu
     assert "SKIPPED_TOO_LARGE" in result.out
     assert "duzy.txt" in result.out
     assert result.code == 0
 
 
-# ---------------------------------------------------------------- JSON
+# JSON
 
 
 def test_json_output_keys_and_no_secret(workdir, rng):
@@ -209,11 +209,11 @@ def test_json_summary_lists_skipped_files(workdir):
     assert data["summary"]["skipped"] == [{"path": "obraz.bin", "status": "SKIPPED_BINARY"}]
 
 
-# ---------------------------------------------------------------- konfiguracja (monkeypatch.setenv)
+# Konfiguracja (monkeypatch.setenv)
 
 
 def test_env_entropy_threshold_changes_result(workdir, monkeypatch, rng):
-    # Arrange — 20 różnych znaków: entropia log2(20) ≈ 4.32
+    # Arrange, 20 różnych znaków: entropia log2(20) ≈ 4.32
     _write(workdir, "app.py", f"value = {fs.high_entropy_token(rng, 20)}\n")
     # Act
     _, default = _json_run(["scan", "app.py"])
@@ -237,7 +237,7 @@ def test_invalid_env_config_exit_code_2(raw, workdir, monkeypatch):
 
 
 def test_process_environment_is_used_by_default(workdir, monkeypatch):
-    # Arrange — bez wstrzykniętego environ CLI czyta os.environ
+    # Arrange, bez wstrzykniętego environ CLI czyta os.environ
     _write(workdir, "app.py", "x = 1\n")
     monkeypatch.setenv("COMMITSEAL_MAX_FILE_BYTES", "abc")
     out, err = io.StringIO(), io.StringIO()
@@ -247,7 +247,7 @@ def test_process_environment_is_used_by_default(workdir, monkeypatch):
     assert code == 2
 
 
-# ---------------------------------------------------------------- git (Mock runnera)
+# Git (Mock runnera)
 
 
 def test_git_missing_exit_code_2(workdir):
@@ -264,7 +264,7 @@ def test_git_missing_exit_code_2(workdir):
 
 
 def test_staged_scan_reads_content_from_index(workdir, rng):
-    # Arrange — runner udaje gita: jeden plik w indeksie z kluczem
+    # Arrange, runner udaje gita: jeden plik w indeksie z kluczem
     key = fs.aws_access_key(rng)
     calls = []
 
@@ -294,7 +294,7 @@ def test_git_command_failure_exit_code_2(workdir):
     assert "not a git repository" in result.err
 
 
-# ---------------------------------------------------------------- baseline przez CLI
+# Baseline przez CLI
 
 
 def _fingerprint_of_only_finding(argv):
@@ -364,7 +364,7 @@ def test_corrupted_baseline_exit_code_2(workdir):
     assert result.code == 2
 
 
-# ---------------------------------------------------------------- python -m commitseal
+# python -m commitseal
 
 
 def test_module_entry_point(workdir, rng):

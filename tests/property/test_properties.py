@@ -1,4 +1,4 @@
-"""Testy własności (Hypothesis) — REQ-03 (poufność) i REQ-05 (odporność). TC-19.
+"""Testy własności (Hypothesis) dla REQ-03 (poufność) i REQ-05 (odporność), TC-19.
 
 Liczby przykładów: scan_text 600 + scan_bytes 600 (≥ 1000 łącznie), maskowanie 2 × 500.
 """
@@ -30,7 +30,7 @@ TEXT_WITHOUT_NUL = st.text(
 )
 
 
-# ---------------------------------------------------------------- REQ-05: odporność
+# REQ-05: odporność
 
 
 @settings(max_examples=FUZZ_EXAMPLES, deadline=None)
@@ -38,7 +38,7 @@ TEXT_WITHOUT_NUL = st.text(
 def test_scan_text_never_raises(text):
     # Act
     findings = scan_text(text)
-    # Assert — brak wyjątku i spójne pozycje znalezisk
+    # Assert, brak wyjątku i spójne pozycje znalezisk
     line_count = text.count("\n") + 1
     for finding in findings:
         assert 1 <= finding.line <= line_count
@@ -56,24 +56,24 @@ def test_scan_bytes_never_raises(data):
         assert result.findings == ()
 
 
-# ---------------------------------------------------------------- REQ-03: maskowanie
+# REQ-03: maskowanie
 
 
 @settings(max_examples=MASK_EXAMPLES, deadline=None)
 @given(secret=st.text(min_size=0, max_size=80), tail_seed=st.randoms(use_true_random=False))
 def test_mask_depends_only_on_prefix_and_length(secret, tail_seed):
-    # Arrange — inny sekret z tymi samymi 4 pierwszymi znakami i tą samą długością
+    # Arrange, inny sekret z tymi samymi 4 pierwszymi znakami i tą samą długością
     tail_len = max(len(secret) - 4, 0)
     other_tail = "".join(tail_seed.choice(string.printable) for _ in range(tail_len))
     other = secret[:4] + other_tail
-    # Act / Assert — maska nie niesie ŻADNEJ informacji o secret[4:]
+    # Act / Assert, maska nie niesie ŻADNEJ informacji o secret[4:]
     assert mask_secret(secret) == mask_secret(other)
 
 
 @settings(max_examples=MASK_EXAMPLES, deadline=None)
 @given(secret=st.text(min_size=5, max_size=80))
 def test_mask_never_reveals_tail(secret):
-    # Arrange — wykluczamy zbieg okoliczności, w którym ogon jest przypadkiem fragmentem
+    # Arrange, wykluczamy zbieg okoliczności, w którym ogon jest przypadkiem fragmentem
     # stałego szablonu maski (np. sekret „aaaaaaaa” → maska „aaaa…(8 znaków)”)
     template = f"{secret[:4]}…({len(secret)} znaków)"
     assume(secret[4:] not in template)
@@ -100,7 +100,7 @@ AWS_BODY = st.text(alphabet=string.ascii_uppercase + string.digits, min_size=16,
     output_format=st.sampled_from(["text", "json"]),
 )
 def test_full_cli_output_never_contains_key_tail(prefix, body, before, after, output_format):
-    # Arrange — klucz AWS w dowolnym otoczeniu (separator gwarantuje granicę słowa)
+    # Arrange, klucz AWS w dowolnym otoczeniu (separator gwarantuje granicę słowa)
     key = prefix + body
     content = f"{before} = {key} {after}\n"
     out, err = io.StringIO(), io.StringIO()
@@ -113,14 +113,14 @@ def test_full_cli_output_never_contains_key_tail(prefix, body, before, after, ou
             environ={}, stdout=out, stderr=err, today=date(2026, 12, 11),
         )
     output = out.getvalue() + err.getvalue()
-    # Assert — klucz wykryty (BLOCK), a jego ogon nigdzie się nie pojawia
+    # Assert, klucz wykryty (BLOCK), a jego ogon nigdzie się nie pojawia
     assert code == 1
     assert key[4:] not in output
     if output_format == "json":
         assert any(f["rule_id"] == "AWS_ACCESS_KEY" for f in json.loads(out.getvalue())["findings"])
 
 
-# ---------------------------------------------------------------- F2: entropia
+# Entropia
 
 
 @settings(max_examples=MASK_EXAMPLES, deadline=None)
@@ -128,7 +128,7 @@ def test_full_cli_output_never_contains_key_tail(prefix, body, before, after, ou
 def test_entropy_bounds(text):
     # Act
     entropy = shannon_entropy(text)
-    # Assert — 0 ≤ H(s) ≤ log2(liczba różnych znaków)
+    # Assert, 0 ≤ H(s) ≤ log2(liczba różnych znaków)
     distinct = len(set(text))
     upper = math.log2(distinct) if distinct else 0.0
     assert 0.0 <= entropy <= upper + 1e-9

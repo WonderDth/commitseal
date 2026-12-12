@@ -3,7 +3,7 @@
 
 Korpus plików generowany w katalogu tymczasowym (seed 2026), ~1% plików zawiera fałszywy klucz.
 5 przebiegów, raportowana mediana i maksimum czasu ściennego całego procesu (z uruchomieniem
-interpretera — tak jak w hooku) oraz opis sprzętu.
+interpretera, tak jak w hooku) oraz opis sprzętu.
 
 Użycie: python scripts/benchmark.py --output docs/wyniki_surowe/benchmark.txt
 """

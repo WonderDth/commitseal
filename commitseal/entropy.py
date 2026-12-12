@@ -1,4 +1,4 @@
-"""F2 — entropia Shannona i decyzja o „wysokiej entropii”."""
+"""Entropia Shannona i decyzja, czy token wygląda na losowy."""
 
 import math
 from collections import Counter

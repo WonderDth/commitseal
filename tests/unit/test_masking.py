@@ -1,4 +1,4 @@
-"""F5 — maskowanie sekretów (TC-07)."""
+"""Maskowanie sekretów (TC-07)."""
 
 import pytest
 

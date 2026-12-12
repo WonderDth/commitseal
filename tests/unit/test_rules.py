@@ -1,4 +1,4 @@
-"""F1 — reguły wykrywania (TC-01, TC-02, TC-06).
+"""Reguły wykrywania (TC-01, TC-02, TC-06).
 
 Wszystkie klucze to fałszywki z `tests.helpers.fake_secrets` (budowane w runtime).
 """
@@ -31,13 +31,13 @@ def _vendor_match(rule_id, line):
     return match.group(0) if match else None
 
 
-# ---------------------------------------------------------------- katalog reguł
+# Katalog reguł
 
 
 def test_rule_catalogue_matches_specification():
     # Act
     kinds = {rule.rule_id: rule.kind for rule in RULES}
-    # Assert — jedno źródło prawdy: dokładnie 7 reguł o właściwych typach
+    # Assert, jedno źródło prawdy: dokładnie 7 reguł o właściwych typach
     assert kinds == {
         **{rule_id: RuleKind.VENDOR for rule_id in VENDOR_IDS},
         **{rule_id: RuleKind.GENERIC for rule_id in GENERIC_IDS},
@@ -58,11 +58,11 @@ _NESTED_QUANTIFIER = re.compile(r"\([^()]*[+*}][^()]*\)[+*{]")
 def test_rule_patterns_have_no_nested_quantifiers(rule):
     # Act
     nested = _NESTED_QUANTIFIER.search(rule.pattern.pattern)
-    # Assert — wzorce liniowe (ryzyko ReDoS, R5)
+    # Assert, wzorce liniowe (ryzyko ReDoS, R5)
     assert nested is None
 
 
-# ---------------------------------------------------------------- TC-01
+# TC-01
 
 
 @pytest.mark.parametrize("rule_id", VENDOR_IDS)
@@ -72,7 +72,7 @@ def test_vendor_rule_detects_valid_example(rule_id, rng):
     line = f"value = {key}"
     # Act
     matched = _vendor_match(rule_id, line)
-    # Assert — dopasowanie obejmuje dokładnie cały klucz
+    # Assert, dopasowanie obejmuje dokładnie cały klucz
     assert matched == key
 
 
@@ -98,7 +98,7 @@ def test_vendor_rule_detects_all_prefix_variants(rule_id, builder, rng):
     assert matched == key
 
 
-# ---------------------------------------------------------------- TC-02
+# TC-02
 
 
 def _too_short(rule_id, rng):
@@ -114,7 +114,7 @@ def _too_short(rule_id, rng):
 
 def _wrong_case(rule_id, rng):
     key = VALID_BUILDERS[rule_id](rng)
-    # AWS i PEM wymagają wielkich liter; pozostałe prefiksy — małych
+    # AWS i PEM wymagają wielkich liter; pozostałe prefiksy, małych
     return key.lower() if rule_id in {"AWS_ACCESS_KEY", "PRIVATE_KEY"} else key.upper()
 
 
@@ -128,7 +128,7 @@ def _embedded(rule_id, rng):
         *[(rule_id, "too_short", False) for rule_id in VENDOR_IDS],
         *[(rule_id, "wrong_case", False) for rule_id in VENDOR_IDS],
         *[(rule_id, "embedded", False) for rule_id in VENDOR_IDS if rule_id != "PRIVATE_KEY"],
-        # Wzorzec PEM nie ma \b — nagłówek jest wykrywany także wewnątrz tekstu (pożądane).
+        # Wzorzec PEM nie ma \b, nagłówek jest wykrywany także wewnątrz tekstu (pożądane).
         ("PRIVATE_KEY", "embedded", True),
     ],
 )
@@ -162,7 +162,7 @@ def test_vendor_rule_one_char_too_long(rule_id, builder, expected_match, rng):
     assert (matched == key) is expected_match
 
 
-# ---------------------------------------------------------------- TC-06
+# TC-06
 
 
 def _generic_findings(line):
@@ -201,7 +201,7 @@ def test_generic_assignment_keyword_case_insensitive(keyword, template, rng):
 
 
 def test_generic_assignment_requires_matching_quotes(rng):
-    # Arrange — cudzysłów otwierający ≠ zamykający (wsteczne odwołanie \2)
+    # Arrange, cudzysłów otwierający ≠ zamykający (wsteczne odwołanie \2)
     line = f"password = \"{fs.random_password(rng, 12)}'"
     # Act
     findings = _generic_findings(line)
@@ -215,5 +215,5 @@ def test_generic_assignment_column_points_at_value(rng):
     line = f'password = "{value}"'
     # Act
     finding = _generic_findings(line)[0]
-    # Assert — kolumna od 1, wskazuje pierwszy znak wartości
+    # Assert, kolumna od 1, wskazuje pierwszy znak wartości
     assert finding.column == line.index(value) + 1

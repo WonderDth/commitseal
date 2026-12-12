@@ -1,7 +1,7 @@
-"""F3 — wykluczenia (redukcja fałszywych alarmów, ryzyko R3).
+"""Wykluczenia, które ograniczają fałszywe alarmy (ryzyko R3).
 
-Świadoma decyzja: tokeny czysto szesnastkowe nie są zgłaszane przez HIGH_ENTROPY
-(koszt: FN dla sekretów w hex; zysk: brak setek alarmów na git SHA i sha256).
+Tokeny czysto szesnastkowe celowo nie są zgłaszane przez HIGH_ENTROPY: tracimy sekrety
+zapisane w hex, ale unikamy setek alarmów na git SHA i sha256.
 """
 
 import re
@@ -19,7 +19,7 @@ MIN_EMBEDDED_HEX = 32
 _EMBEDDED_FORMAT = re.compile(rf"{_UUID_PATTERN}|[0-9a-fA-F]{{{MIN_EMBEDDED_HEX},}}")
 _CUT_EDGE_CHARS = "/=_-"
 
-# data URI: „data:<typ>/<podtyp>[;parametry],” — \b odrzuca np. „metadata:”
+# data URI: „data:<typ>/<podtyp>[;parametry],”; \b odrzuca np. „metadata:”
 _DATA_URI = re.compile(r"\bdata:[a-z]+/[a-z0-9.+-]+[;,]", re.IGNORECASE)
 
 # Szablony obejmujące CAŁĄ wartość: ${...}, {{...}}, <...>
@@ -41,8 +41,7 @@ def is_excluded_token(token: str) -> bool:
 def split_known_formats(token: str) -> list[tuple[int, str]]:
     """Fragmenty tokenu po wycięciu osadzonych UUID i długich ciągów hex: [(przesunięcie, tekst)].
 
-    Token bez osadzonych formatów zwracany jest bez zmian. Separatory na krawędziach
-    cięcia (/ = _ -) są obcinane, żeby „/items” nie sklejało się z sąsiednim fragmentem.
+    Separatory na krawędziach cięcia (/ = _ -) obcinamy, żeby „/items” nie było osobnym tokenem.
     """
     cuts = list(_EMBEDDED_FORMAT.finditer(token))
     if not cuts:
@@ -65,12 +64,11 @@ _WORD_PART = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 
 
 def looks_like_words(token: str) -> bool:
-    """Czy token jest zbudowany ze słów (camelCase, snake_case, segmenty URL/ścieżki).
+    """Czy token jest zbudowany ze słów (camelCase, snake_case, segmenty URL lub ścieżki).
 
-    Losowy klucz ma litery w krótkich, przypadkowych kawałkach (śr. ~2 znaki), a identyfikator
-    czy ścieżka — w długich słowach. Entropia per znak tego nie widzi: długi identyfikator
-    z wieloma różnymi literami ma H ≈ 4.0–4.4 (fałszywe alarmy w przebiegu 1 korpusu, D-03).
-    Koszt (FN): losowe sekrety z samych małych liter i cyfr bywają uznane za „słowa”.
+    Losowy klucz ma litery w krótkich kawałkach, a identyfikator w długich słowach. Sama
+    entropia tego nie widzi: długi identyfikator ma H ≈ 4.0-4.4, stąd fałszywe alarmy (D-03).
+    Koszt: losowe sekrety z samych małych liter i cyfr bywają uznane za słowa.
     """
     parts = _WORD_PART.findall(token)
     if not parts:

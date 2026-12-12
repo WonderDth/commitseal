@@ -1,4 +1,4 @@
-"""F4 — skanowanie tekstu, bajtów, plików i katalogów."""
+"""Skanowanie tekstu, bajtów, plików i katalogów."""
 
 import os
 import re
@@ -49,7 +49,7 @@ class FileStatus(str, Enum):
 
 @dataclass(frozen=True)
 class Finding:
-    """Znalezisko. Pole `secret` jest ukryte w repr — nie wycieknie przez logi (R2)."""
+    """Znalezisko; pole `secret` jest ukryte w repr, żeby nie wyciekło do logów (R2)."""
 
     path: str
     line: int
@@ -61,7 +61,7 @@ class Finding:
 
     @property
     def masked(self) -> str:
-        """Zamaskowana postać sekretu (F5)."""
+        """Zamaskowana postać sekretu."""
         return mask_secret(self.secret, self.rule_id)
 
 
@@ -82,7 +82,7 @@ class _Match:
     secret: str
 
 
-# ---------------------------------------------------------------- linie i tekst
+# Linie i tekst
 
 
 def _overlaps(start: int, end: int, taken: list[tuple[int, int]]) -> bool:
@@ -133,8 +133,7 @@ def _is_entropy_candidate(fragment: str, threshold: float) -> bool:
 def scan_line(
     line: str, line_no: int, path: str, settings: ScanSettings = DEFAULT_SETTINGS
 ) -> list[Finding]:
-    """Skanuje jedną linię. Fragment złapany przez regułę dostawcy nie jest zgłaszany
-    drugi raz przez reguły generyczne; wartość przypisania — drugi raz przez entropię."""
+    """Skanuje jedną linię; ten sam fragment nie jest zgłaszany przez dwie reguły."""
     matches = _vendor_matches(line)
     # Nagłówek klucza prywatnego „zajmuje” resztę linii (PEM zapisany w jednej linii, np. w JSON).
     taken = [(m.start, len(line) if m.rule is PRIVATE_KEY else m.end) for m in matches]
@@ -160,7 +159,7 @@ def scan_text(
     for line_no, raw_line in enumerate(text.split("\n"), start=1):
         line = raw_line.removesuffix("\r")
         if in_private_key and _is_pem_body(line):
-            # treść klucza prywatnego — już zgłoszona nagłówkiem, nie raportujemy jej drugi raz
+            # treść klucza prywatnego jest już zgłoszona nagłówkiem
             in_private_key = not line.strip().startswith(PEM_END_MARK)
             continue
         line_findings = scan_line(line, line_no, path, settings)
@@ -176,7 +175,7 @@ def _is_pem_body(line: str) -> bool:
     return _PEM_BODY_LINE.fullmatch(stripped) is not None or stripped.startswith(PEM_END_MARK)
 
 
-# ---------------------------------------------------------------- bajty i pliki
+# Bajty i pliki
 
 
 def is_binary(data: bytes) -> bool:
@@ -187,10 +186,7 @@ def is_binary(data: bytes) -> bool:
 def scan_bytes(
     data: bytes, path: str, settings: ScanSettings = DEFAULT_SETTINGS
 ) -> ScanResult:
-    """Skanuje zawartość pliku.
-
-    Dekodowanie UTF-8 z errors='replace' — np. plik w cp1250 nie przerywa skanu.
-    """
+    """Skanuje zawartość pliku; errors='replace', żeby np. plik w cp1250 nie przerwał skanu."""
     if len(data) > settings.max_file_bytes:
         return ScanResult(path, FileStatus.SKIPPED_TOO_LARGE)
     if is_binary(data):
