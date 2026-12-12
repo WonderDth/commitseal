@@ -1,4 +1,4 @@
-"""Wykluczenia HIGH_ENTROPY i placeholdery (TC-04, TC-05) oraz regresja D-02 i D-03."""
+"""Wykluczenia HIGH_ENTROPY i placeholdery (TC-04) oraz regresja D-02 i D-03."""
 
 import pytest
 

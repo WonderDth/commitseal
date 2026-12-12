@@ -1,4 +1,4 @@
-"""E2E: `install-hook` i prawdziwy `git commit` (TC-18, ryzyka R4, R6)."""
+"""E2E: `install-hook` i prawdziwy `git commit` (TC-12, ryzyka R4, R6)."""
 
 import pytest
 

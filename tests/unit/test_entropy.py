@@ -1,4 +1,4 @@
-"""Entropia Shannona i decyzja o wysokiej entropii (TC-03)."""
+"""Entropia Shannona i decyzja o wysokiej entropii (TC-02)."""
 
 import math
 import string

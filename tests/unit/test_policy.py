@@ -1,4 +1,4 @@
-"""Polityka: tablica decyzyjna (TC-11)."""
+"""Polityka: tablica decyzyjna (TC-08)."""
 
 import itertools
 

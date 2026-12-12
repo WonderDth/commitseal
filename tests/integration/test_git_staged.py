@@ -1,4 +1,4 @@
-"""Skan indeksu Git z prawdziwym gitem (TC-17, ryzyko R4)."""
+"""Skan indeksu Git z prawdziwym gitem (TC-12, ryzyko R4)."""
 
 import pytest
 

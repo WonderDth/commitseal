@@ -1,4 +1,4 @@
-"""Maskowanie sekretów (TC-07)."""
+"""Maskowanie sekretów (TC-05)."""
 
 import pytest
 

@@ -1,4 +1,4 @@
-"""Testy własności (Hypothesis) dla REQ-03 (poufność) i REQ-05 (odporność), TC-19."""
+"""Testy własności (Hypothesis) dla REQ-03 (poufność) i REQ-05 (odporność); maskowanie w TC-05."""
 
 import io
 import string

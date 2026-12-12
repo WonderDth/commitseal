@@ -1,4 +1,4 @@
-"""Baseline: uzasadnienie, brak sekretu w pliku, przejścia stanów (TC-12, TC-13)."""
+"""Baseline: uzasadnienie, brak sekretu w pliku, przejścia stanów (TC-09)."""
 
 import json
 from datetime import date

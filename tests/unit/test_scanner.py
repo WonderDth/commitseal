@@ -1,4 +1,4 @@
-"""Skaner tekstu, bajtów i plików (TC-08, TC-09, TC-10) oraz regresja D-01."""
+"""Skaner tekstu, bajtów i plików (TC-06, TC-07) oraz regresja D-01."""
 
 import pytest
 

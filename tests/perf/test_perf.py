@@ -1,4 +1,4 @@
-"""Testy wydajności i ReDoS dla REQ-04, ryzyko R5 (TC-20).
+"""Testy wydajności i ReDoS dla REQ-04, ryzyko R5.
 
 Marker `perf`: nie działają w CI, bo czasy na współdzielonych runnerach są niestabilne.
 Każdy pomiar to mediana z 3 powtórzeń.
