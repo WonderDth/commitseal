@@ -1,6 +1,3 @@
-# Instrukcja robocza — nie wersjonujemy
-SPEC.md
-
 # Środowisko i cache Pythona
 .venv/
 venv/
@@ -25,3 +22,6 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# Notatki lokalne
+STRUKTURA.md
