@@ -18,8 +18,11 @@ PROJECT_ROOT = Path(commitseal.__file__).resolve().parents[1]
 
 def git(repo, *args, check=True, env=None):
     """Uruchamia git w repozytorium testowym (lista argumentów, bez powłoki)."""
+    # git i hook (PYTHONIOENCODING=utf-8) piszą w UTF-8; bez jawnego kodowania Windows
+    # dekodowałby wyjście jako cp1252 i polskie znaki oraz „…” byłyby zniekształcone.
     return subprocess.run(
-        ["git", *args], cwd=repo, capture_output=True, text=True, check=check, env=env
+        ["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8",
+        check=check, env=env,
     )
 
 

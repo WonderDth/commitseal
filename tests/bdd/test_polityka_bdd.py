@@ -25,7 +25,7 @@ def run_cli(workdir, *args):
     env = {**os.environ, "PYTHONPATH": str(PROJECT_ROOT), "PYTHONIOENCODING": "utf-8"}
     return subprocess.run(
         [sys.executable, "-m", "commitseal", *args],
-        cwd=workdir, env=env, capture_output=True, text=True, check=False,
+        cwd=workdir, env=env, capture_output=True, text=True, encoding="utf-8", check=False,
     )
 
 
