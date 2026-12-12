@@ -24,8 +24,8 @@ py -m pytest -q
 py -m commitseal scan .
 ```
 
-W CI na Windows (Python 3.11) przeszło 149 ze 150 testów, a jedyny błąd wynikał z dekodowania wyjścia gita
-w samym teście i jest poprawiony; hooka w konsoli Windows ani wyświetlania w niej polskich znaków nie sprawdzałem.
+W CI na Windows z Pythonem 3.11 przechodzą wszystkie testy z zestawu CI (pierwszy przebieg wykrył błąd
+dekodowania w teście, już poprawiony); hooka w konsoli Windows nie sprawdzałem ręcznie.
 
 To narzędzie demonstracyjne i nie zastąpi profesjonalnego skanera sekretów.
 

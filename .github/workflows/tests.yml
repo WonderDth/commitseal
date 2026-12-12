@@ -37,10 +37,9 @@ jobs:
       - name: Ewaluacja korpusu (REQ-01, REQ-02)
         run: python scripts/ewaluacja_korpusu.py --check
 
-  # Windows jest poza zakresem projektu, więc ten job tylko sprawdza stan i nie blokuje wyniku.
+  # Windows jest poza zakresem projektu, ale testy uruchamiamy też tutaj.
   windows:
     runs-on: windows-latest
-    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v4
