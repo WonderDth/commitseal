@@ -1,6 +1,6 @@
 # Przewodnik po testach CommitSeal
 
-Raport: [README.md](README.md). Przypadki testowe: [docs/przypadki_testowe.md](docs/przypadki_testowe.md).
+Raport jest w [README.md](README.md), a opis przypadków testowych w [docs/przypadki_testowe.md](docs/przypadki_testowe.md).
 
 | Plik | Mechanizm | Co sprawdzamy? |
 |---|---|---|

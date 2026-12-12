@@ -14,8 +14,7 @@ python -m pytest -q
 python -m commitseal scan .
 ```
 
-To narzędzie demonstracyjne i nie zastąpi profesjonalnego skanera sekretów. Klucze w testach są fałszywe
-i powstają dopiero podczas testów.
+To narzędzie demonstracyjne i nie zastąpi profesjonalnego skanera sekretów.
 
 ## 1. Opis systemu
 
@@ -23,13 +22,11 @@ CommitSeal to narzędzie wiersza poleceń w Pythonie, które blokuje commit w Gi
 jest sekret: klucz API, token, klucz prywatny albo hasło wpisane w kod. Usunięcie sekretu z historii jest
 kłopotliwe, więc lepiej zatrzymać go przed commitem.
 
-Korzystają z niego programista (hook przy każdym `git commit`), tech lead, który instaluje hook i decyduje
-o wyjątkach, oraz pipeline CI, który skanuje całe repozytorium.
+Korzystają z niego programista (hook przy każdym `git commit`), tech lead, który decyduje o wyjątkach,
+oraz pipeline CI. Skan przebiega tak:
 
-Skan przebiega tak:
-
-- Hook `pre-commit` bierze listę plików z indeksu Git i czyta ich treść również z indeksu (`git show :ścieżka`).
-  Inaczej sekret usunięty tylko z dysku trafiłby do commita.
+- Hook `pre-commit` czyta pliki z indeksu Git (`git show :ścieżka`), bo inaczej sekret usunięty tylko
+  z dysku trafiłby do commita.
 - Pliki binarne i większe niż 1 MiB są pomijane z ostrzeżeniem.
 - Każdą linię sprawdza siedem reguł: pięć dla dostawców (AWS, GitHub, Slack, Stripe, klucz PEM) i dwie
   ogólne, czyli przypisanie hasła i ciąg o wysokiej entropii Shannona.
@@ -37,18 +34,15 @@ Skan przebiega tak:
   blokują). Wyjątki trafiają do pliku baseline z uzasadnieniem i zapisuje się tam tylko skrót sekretu.
 - Znaleziska są wypisywane z zamaskowanym sekretem (np. `AKIA…(20 znaków)`) i podpowiedzią, co zrobić.
 - Kod wyjścia 0 oznacza brak znalezisk albo same ostrzeżenia, 1 zablokowany commit, a 2 błąd narzędzia.
-
-Narzędzie działa w trybie fail-closed, więc każdy błąd też blokuje commit. Komendy to `scan`,
-`baseline accept`, `baseline audit` i `install-hook`.
+  Narzędzie działa w trybie fail-closed, więc każdy błąd też blokuje commit.
 
 ## 2. Wymagania jakościowe
 
-Za podstawę przyjąłem model ISO/IEC 25010:2023 i zacząłem od priorytetów. Najważniejsza jest przydatność
-funkcjonalna, bo narzędzie ma wykrywać sekrety. Równie ważne jest bezpieczeństwo, bo narzędzie przetwarza
-sekrety i samo nie może ich ujawniać. Wysoki priorytet mają też zdolność interakcji, bo przy fałszywych
-alarmach ludzie obchodzą hook, i niezawodność, bo awaria nie może przepuścić commita. Wydajność,
-utrzymywalność i kompatybilność mają priorytet średni. Niski dostały elastyczność i bezpieczeństwo
-funkcjonalne (Safety), bo narzędzie nie steruje niczym w świecie fizycznym.
+Za podstawę przyjąłem model ISO/IEC 25010:2023. Wysoki priorytet dałem przydatności funkcjonalnej, bo
+narzędzie ma wykrywać sekrety, bezpieczeństwu, bo samo nie może ich ujawniać, zdolności interakcji, bo przy
+fałszywych alarmach ludzie obchodzą hook, i niezawodności, bo awaria nie może przepuścić commita. Wydajność,
+utrzymywalność i kompatybilność mają priorytet średni, a elastyczność i Safety niski, bo narzędzie nie
+steruje niczym w świecie fizycznym.
 
 Na tej podstawie sformułowałem osiem wymagań:
 
@@ -64,15 +58,16 @@ Na tej podstawie sformułowałem osiem wymagań:
 Najtrudniej było wyważyć wykrywalność i liczbę fałszywych alarmów, czyli ten sam dylemat co przy FAR
 i FRR. Przy nadmiarze alarmów programiści sięgają po `--no-verify`, dlatego blokują tylko precyzyjne reguły
 dostawców, a heurystyki ostrzegają. Fail-closed bywa niewygodny, ale to mniejsze zło niż ciche przepuszczenie
-sekretu. Znacznik `commitseal:ignore` działa tylko dla reguł ogólnych, a wyjątek dla klucza dostawcy wymaga
-wpisu w baseline z uzasadnieniem. Świadomie zaakceptowałem, że sekret zapisany samymi cyframi
+sekretu. Świadomie zaakceptowałem, że sekret zapisany samymi cyframi
 szesnastkowymi nie zostanie wykryty, bo inaczej alarm wywoływałby każdy hash z gita.
 
 ## 3. Kryteria akceptacji
 
 Norma ISO/IEC 25023 podaje miary, a progi ustaliłem sam. Recall to TP/(TP+FN), czyli odsetek wykrytych
-sekretów, a FPR to FP/(FP+TN), czyli odsetek fałszywych alarmów. Dowody są w
-[docs/wyniki_surowe/](docs/wyniki_surowe/).
+sekretów, a FPR to FP/(FP+TN), czyli odsetek fałszywych alarmów. Dla kluczy dostawców wymagam 100%, bo ich
+format jest ścisły i każde przeoczenie oznacza błąd reguły. Dla całości wystarczy 95%, bo reguły ogólne są
+heurystyką. Próg 2% FPR przyjąłem jako założenie, przy którym ostrzeżenia nie zniechęcają jeszcze do hooka,
+a limit 1 s na linię odcina zawieszenie przez ReDoS. Dowody są w [docs/wyniki_surowe/](docs/wyniki_surowe/).
 
 | Wymaganie | Kryterium akceptacji | Wynik | Status |
 |---|---|---|---|
@@ -110,8 +105,10 @@ Sommerville'a.
 | R9 | pliki > 1 MiB są pomijane | technologia | 2 | 3 | 6 | Accept: ostrzeżenie w wyniku |
 | R12 | kodowanie, CRLF lub BOM psują numery linii | technologia | 3 | 2 | 6 | Mitigate: testy klas równoważności |
 
-W strefie wysokiej macierzy 5×5 są R3, R2 i R7, więc najwięcej testów dotyczy maskowania i fałszywych
-alarmów, a R7 zostawiłem poza zakresem. Skan w CI (R8) chroni przed `--no-verify`, ale uruchamia tę samą
+R3 dostało P = 4, bo reguła entropii z natury łapie hashe i identyfikatory, co potwierdził pierwszy przebieg
+korpusu. R2 i R7 mają skutek 5, bo ujawniony klucz trzeba unieważnić, a R2 ma P = 3, bo wypisanie dopasowania
+wprost to najprostsza implementacja. W strefie wysokiej macierzy 5×5 są więc R3, R2 i R7, dlatego najwięcej
+testów dotyczy maskowania i fałszywych alarmów, a R7 zostawiłem poza zakresem. Skan w CI (R8) chroni przed `--no-verify`, ale uruchamia tę samą
 logikę co hook, czyli jest redundancją bez różnorodności, jak w Ariane 5.
 
 ## 5. Plan testów
@@ -119,8 +116,8 @@ logikę co hook, czyli jest redundancją bez różnorodności, jak w Ariane 5.
 Testami objąłem wszystkie moduły narzędzia i CLI. Poza zakresem zostawiłem skan historii Gita,
 weryfikację kluczy u dostawców, system Windows oraz badania z prawdziwymi użytkownikami.
 
-Testy mają cztery poziomy: jednostkowe, integracyjne z prawdziwym gitem w katalogu tymczasowym, systemowe
-(całe CLI i kody wyjścia) oraz jeden test E2E, czyli prawdziwy `git commit` z zainstalowanym hookiem.
+Testy mają cztery poziomy. Są to testy jednostkowe, integracyjne z prawdziwym gitem w katalogu
+tymczasowym, systemowe (całe CLI i kody wyjścia) oraz jeden test E2E z prawdziwym `git commit` i hookiem.
 Przypadki projektowałem technikami z zajęć:
 
 - Klasy równoważności, np. poprawny klucz, klucz małymi literami, placeholdery typu `${DB_PASSWORD}`.
@@ -129,16 +126,23 @@ Przypadki projektowałem technikami z zajęć:
 - Tablica decyzyjna polityki: TD1-TD7 (typ reguły, baseline, znacznik, `--strict`).
 - Przejścia stanów NOWE, ZAAKCEPTOWANE, NIEAKTUALNE: ST1-ST6.
 
+Techniki dobrałem do tego, jak działa narzędzie. Zachowanie zależy od progów, więc sprawdzam wartości
+brzegowe. Werdykt zależy od czterech warunków naraz, dlatego jest tablica decyzyjna, a wpis w baseline ma
+swój cykl życia, więc testuję przejścia stanów. Na przykład NUL na pozycji 8191 ma dać pominięcie pliku,
+a na 8192 normalny skan. Hasło 7-znakowe nie jest zgłaszane, a 8-znakowe tak. Klucz dostawcy ze znacznikiem
+`commitseal:ignore` nadal blokuje commit (TD2), bo taki znacznik za łatwo nadużyć.
+
 Do tego dochodzą testy własności w Hypothesis, dwa testy wydajności (marker `perf`), korpus oraz Ruff
 i Bandit. Fałszywe sekrety tworzy `tests/helpers/fake_secrets.py` ze stałym ziarnem. Błędy symulowałem
 Mockiem (runner gita) i monkeypatchem (zmienne środowiskowe, wyjątek w skanerze), a tablicę decyzyjną
 sprawdza też krótki scenariusz BDD. 12 najważniejszych przypadków opisałem w
 [docs/przypadki_testowe.md](docs/przypadki_testowe.md).
 
-Kryterium wejścia to zatwierdzone wymagania i plan. Kryterium wyjścia: kryteria akceptacji ocenione
-z dowodem, zielone testy i brak otwartych defektów krytycznych. Decyzja GO wymaga zaliczenia wymagań o najwyższym priorytecie (REQ-01, 02, 03, 05). Jako regresję
-uruchamiam pełny zestaw testów przed każdym commitem i w CI (`.github/workflows/tests.yml`: Linux z Pythonem 3.11).
-Testy wydajności nie trafiły do CI, bo czasy na współdzielonych runnerach skaczą i testy byłyby flaky.
+Testy zaczynam, gdy wymagania i plan są zatwierdzone, a kończę, gdy każde kryterium akceptacji ma ocenę
+z dowodem, testy są zielone i nie ma otwartych defektów krytycznych. Decyzja GO wymaga zaliczenia wymagań
+o najwyższym priorytecie (REQ-01, 02, 03, 05). Jako regresję uruchamiam pełny zestaw testów przed każdym
+commitem i w CI (`.github/workflows/tests.yml`: Linux z Pythonem 3.11). Testów wydajności nie ma w CI, bo
+czasy na współdzielonych runnerach skaczą i testy byłyby flaky.
 
 ## 6. Realizacja i wyniki testów
 
@@ -150,9 +154,9 @@ Syntetyczny korpus miał 300 przykładów z sekretami i 1000 bez sekretów w 10 
 przebiegu FPR wyniósł 9,70%, więc REQ-02 nie przeszło. Po dwóch poprawkach spadł do 0,00%, a recall został
 na poziomie 95,67%.
 
-Hypothesis sprawdził 1000 losowych ciągów bajtów bez żadnego wyjątku oraz 700 przykładów maskowania
-i wyjścia CLI bez ujawnienia sekretu. Testy wydajności na moim MacBooku (Python 3.12) trwały 0,11 s
-i 0,03 s, licząc po trzy pomiary.
+Hypothesis sprawdził 1000 losowych ciągów bajtów bez wyjątku i 700 przykładów maskowania oraz wyjścia CLI
+bez ujawnienia sekretu. Testy wydajności na moim MacBooku (Python 3.12) trwały 0,11 s i 0,03 s, licząc po
+trzy pomiary.
 
 Podczas pracy trafiłem na trzy prawdziwe defekty i wszystkie poprawiłem:
 
@@ -164,13 +168,13 @@ Podczas pracy trafiłem na trzy prawdziwe defekty i wszystkie poprawiłem:
 Szczegóły i hashe commitów są w [docs/dziennik_defektow.md](docs/dziennik_defektow.md).
 
 Decyzja to GO warunkowe. Wymagania o najwyższym priorytecie są spełnione i nie ma otwartych defektów.
-W pełni nie oceniłem tylko REQ-08: lokalnie testuję na macOS z Pythonem 3.12, a CI na Linuksie z Pythonem
-3.11 jeszcze się nie uruchomił. Pełne GO będzie po zielonym przebiegu CI.
+Nie w pełni oceniłem tylko REQ-08, bo lokalnie testuję na macOS z Pythonem 3.12, a CI na Linuksie
+z Pythonem 3.11 jeszcze się nie uruchomił.
 
 ## 7. Wnioski
 
 Narzędzie spełnia siedem z ośmiu kryteriów akceptacji, a ósme częściowo. Recall całkowity (95,67%) jest
-tylko trochę powyżej progu. Najwięcej dały mi pomiary: testy jednostkowe przechodziły, a dopiero korpus
+tylko trochę powyżej progu. Najwięcej dały mi pomiary, bo testy jednostkowe przechodziły, a dopiero korpus
 pokazał prawie 10% fałszywych alarmów.
 
 Najbardziej ryzykowne obszary:
@@ -181,11 +185,10 @@ Najbardziej ryzykowne obszary:
   z wielkich liter i cyfr.
 - Reguła haseł, która nie wykrywa zapisów `DB_PASSWORD="…"` i `"password": "…"` (13 przeoczeń w korpusie)
   ani sekretów zapisanych samymi cyframi szesnastkowymi.
-- Sekret w historii Gita (R7) i obejście przez `--no-verify` (R8).
+- Historia Gita (R7) i `--no-verify` (R8).
 
-W kolejnej wersji dodałbym skan historii Gita, hook po stronie serwera, drugie niezależne narzędzie w CI
-i lepszy wzorzec haseł.
+W kolejnej wersji dodałbym skan historii Gita (R7), hook po stronie serwera przeciw `--no-verify` (R8),
+drugie niezależne narzędzie w CI dla różnorodności i wzorzec haseł obejmujący `DB_PASSWORD` i JSON.
 
-Testy nie dowodzą wszystkiego. Zrobiłem weryfikację (zgodność z wymaganiami), a nie walidację, bo nie
-badałem prawdziwych użytkowników. Korpus jest syntetyczny, więc na prawdziwych repozytoriach wyniki mogą
-wyjść gorsze.
+Zrobiłem weryfikację (zgodność z wymaganiami), a nie walidację, bo nie badałem prawdziwych użytkowników.
+Korpus jest syntetyczny, więc na prawdziwych repozytoriach wyniki mogą wyjść gorsze.
