@@ -36,9 +36,7 @@ def _generic_findings(line):
 
 @pytest.mark.parametrize("rule_id", VENDOR_IDS)
 def test_vendor_rule_detects_valid_example(rule_id, rng):
-    # Arrange
     key = VALID_BUILDERS[rule_id](rng)
-    # Act
     matched = _vendor_match(rule_id, f"value = {key}")
     # Assert: dopasowanie obejmuje dokładnie cały klucz
     assert matched == key
@@ -87,21 +85,15 @@ def test_vendor_rule_invalid_variants(rule_id, variant, expected_match, rng):
     ],
 )
 def test_vendor_rule_one_char_too_long(rule_id, builder, expected_match, rng):
-    # Arrange
     key = builder(rng)
-    # Act
     matched = _vendor_match(rule_id, f"x = {key}")
-    # Assert
     assert (matched == key) is expected_match
 
 
 @pytest.mark.parametrize(("length", "reported"), [(7, False), (8, True), (9, True)])
 def test_generic_assignment_value_length(length, reported, rng):
-    # Arrange
     value = fs.random_password(rng, length)
-    # Act
     findings = _generic_findings(f'password = "{value}"')
-    # Assert
     assert [f.secret for f in findings] == ([value] if reported else [])
 
 
@@ -110,16 +102,12 @@ def test_generic_assignment_value_length(length, reported, rng):
     ['password = "{v}"', "PASSWORD: '{v}'", 'hasło="{v}"', "api_key = '{v}'"],
 )
 def test_generic_assignment_keyword_case_insensitive(line_template, rng):
-    # Arrange
     value = fs.random_password(rng, 12)
-    # Act
     findings = _generic_findings(line_template.format(v=value))
-    # Assert
     assert [f.secret for f in findings] == [value]
 
 
 def test_generic_assignment_requires_matching_quotes(rng):
     # Arrange: cudzysłów otwierający inny niż zamykający
     line = f"password = \"{fs.random_password(rng, 12)}'"
-    # Act / Assert
     assert _generic_findings(line) == []

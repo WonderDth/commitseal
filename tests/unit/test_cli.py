@@ -60,11 +60,8 @@ def _password_line(rng):
     ids=["czysty", "tylko_warn", "klucz_dostawcy", "strict_warn"],
 )
 def test_exit_codes(content, argv, expected_code, workdir, rng):
-    # Arrange
     _write(workdir, "app.py", content(rng))
-    # Act
     result = run_cli(argv)
-    # Assert
     assert result.code == expected_code
 
 
@@ -115,9 +112,7 @@ def test_json_output_keys_and_no_secret(workdir, rng):
 
 
 def test_too_large_file_is_reported_as_warning(workdir, rng):
-    # Arrange
     _write(workdir, "duzy.txt", f"key = {fs.aws_access_key(rng)}\n")
-    # Act
     result = run_cli(["scan", "duzy.txt"], environ={"COMMITSEAL_MAX_FILE_BYTES": "10"})
     # Assert: R9, plik pominięty, ale nie po cichu
     assert "SKIPPED_TOO_LARGE" in result.out
@@ -138,12 +133,9 @@ def test_env_entropy_threshold_changes_result(workdir, monkeypatch, rng):
 
 @pytest.mark.parametrize("raw", ["abc", "-1"])
 def test_invalid_env_config_exit_code_2(raw, workdir, monkeypatch):
-    # Arrange
     _write(workdir, "app.py", "x = 1\n")
     monkeypatch.setenv("COMMITSEAL_ENTROPY_THRESHOLD", raw)
-    # Act
     result = run_cli(["scan", "app.py"], environ=dict(os.environ))
-    # Assert
     assert result.code == 2
     assert "COMMITSEAL_ENTROPY_THRESHOLD" in result.err
 
@@ -179,12 +171,9 @@ def test_baseline_accept_then_scan_passes(workdir, rng):
 
 
 def test_baseline_accept_without_reason_exit_code_2(workdir, rng):
-    # Arrange
     _write(workdir, "app.py", f"key = {fs.aws_access_key(rng)}\n")
     fp = _only_fingerprint(["scan", "app.py"])
-    # Act
     result = run_cli(["baseline", "accept", fp, "app.py"])
-    # Assert
     assert result.code == 2
     assert not (workdir / ".commitseal-baseline.json").exists()
 

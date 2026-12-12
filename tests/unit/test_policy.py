@@ -37,9 +37,7 @@ def test_decision_table(kind, in_baseline, has_marker, strict, expected):
     # Arrange: „dowolny” sprawdzamy w obu wariantach
     combinations = itertools.product(_expand(in_baseline), _expand(has_marker), _expand(strict))
     for baseline_value, marker_value, strict_value in combinations:
-        # Act
         verdict = decide(kind, baseline_value, marker_value, strict_value)
-        # Assert
         assert verdict is expected, (baseline_value, marker_value, strict_value)
 
 
@@ -56,7 +54,6 @@ def test_decision_table_covers_all_condition_combinations():
 def test_inline_marker_on_vendor_key_explains_baseline(rng):
     # Arrange: TD2, znacznik nie działa dla kluczy dostawców
     line = f"x = {fs.aws_access_key(rng)}  # commitseal:ignore"
-    # Act
     (item,) = evaluate(scan_text(line, "app.py"), accepted=(), strict=False)
     # Assert: komunikat mówi, co zrobić zamiast znacznika
     assert item.verdict is Verdict.BLOCK

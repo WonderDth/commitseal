@@ -33,17 +33,13 @@ def _fp(finding):
 
 
 def test_fingerprint_depends_on_rule_id(rng):
-    # Arrange
     secret = fs.random_password(rng, 24)
-    # Act / Assert
     assert fingerprint("GENERIC_ASSIGNMENT", secret) != fingerprint("HIGH_ENTROPY", secret)
 
 
 @pytest.mark.parametrize("reason", [None, "", "   "], ids=["brak", "pusty", "spacje"])
 def test_accept_requires_reason(reason, rng):
-    # Arrange
     finding = _finding(fs.aws_access_key(rng))
-    # Act / Assert
     with pytest.raises(BaselineError, match="uzasadnienie"):
         accept(Baseline(), [finding], _fp(finding), reason, DAY)
 
@@ -76,30 +72,23 @@ def test_load_invalid_baseline_is_an_error(content, tmp_path):
     # Arrange: zepsuty baseline to błąd (fail-closed), a nie pusty baseline
     path = tmp_path / "b.json"
     path.write_text(content, encoding="utf-8")
-    # Act / Assert
     with pytest.raises(BaselineError):
         load_baseline(path)
 
 
 def test_state_transitions_st1_new_accepted_with_reason(rng):
-    # Arrange
     finding = _finding(fs.aws_access_key(rng))
     fp = _fp(finding)
     assert classify(Baseline(), {fp}) == {fp: FindingState.NEW}
-    # Act
     accepted = accept(Baseline(), [finding], fp, REASON, DAY)
-    # Assert
     assert classify(accepted, {fp}) == {fp: FindingState.ACCEPTED}
 
 
 def test_state_transitions_st2_new_accept_without_reason_stays_new(rng):
-    # Arrange
     finding = _finding(fs.aws_access_key(rng))
     fp = _fp(finding)
-    # Act
     with pytest.raises(BaselineError):
         accept(Baseline(), [finding], fp, None, DAY)
-    # Assert
     assert classify(Baseline(), {fp}) == {fp: FindingState.NEW}
 
 
@@ -109,11 +98,9 @@ def test_state_transitions_st3_new_removed_disappears():
 
 
 def test_state_transitions_st4_accepted_removed_becomes_stale(rng):
-    # Arrange
     finding = _finding(fs.aws_access_key(rng))
     fp = _fp(finding)
     accepted = accept(Baseline(), [finding], fp, REASON, DAY)
-    # Act / Assert
     assert classify(accepted, set()) == {fp: FindingState.STALE}
     assert [entry.fingerprint for entry in audit(accepted, set())] == [fp]
 
@@ -136,7 +123,6 @@ def test_state_transitions_st6_stale_secret_returns_accepted(rng):
     first = _finding(key)
     accepted = accept(Baseline(), [first], _fp(first), REASON, DAY)
     returned = _finding(key, "inny_plik.py")
-    # Act / Assert
     assert classify(accepted, {_fp(returned)}) == {_fp(returned): FindingState.ACCEPTED}
 
 
@@ -144,6 +130,5 @@ def test_state_transitions_disallowed_accept_of_stale_entry(rng):
     # Arrange: fingerprintu nie ma w bieżącym skanie
     old = _finding(fs.aws_access_key(rng))
     accepted = accept(Baseline(), [old], _fp(old), REASON, DAY)
-    # Act / Assert
     with pytest.raises(BaselineError, match="nieznany"):
         accept(accepted, [], _fp(old), REASON, DAY)
