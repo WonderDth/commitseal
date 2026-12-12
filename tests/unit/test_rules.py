@@ -38,7 +38,7 @@ def _generic_findings(line):
 def test_vendor_rule_detects_valid_example(rule_id, rng):
     key = VALID_BUILDERS[rule_id](rng)
     matched = _vendor_match(rule_id, f"value = {key}")
-    # Assert: dopasowanie obejmuje dokładnie cały klucz
+    # dopasowanie obejmuje dokładnie cały klucz
     assert matched == key
 
 
@@ -108,6 +108,6 @@ def test_generic_assignment_keyword_case_insensitive(line_template, rng):
 
 
 def test_generic_assignment_requires_matching_quotes(rng):
-    # Arrange: cudzysłów otwierający inny niż zamykający
+    # cudzysłów otwierający inny niż zamykający
     line = f"password = \"{fs.random_password(rng, 12)}'"
     assert _generic_findings(line) == []

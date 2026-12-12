@@ -27,14 +27,14 @@ TEXT_WITHOUT_NUL = st.text(
 @given(data=st.binary(max_size=4000))
 def test_scan_bytes_never_raises(data):
     result = scan_bytes(data, "fuzz.bin")
-    # Assert: dowolne bajty nie powodują wyjątku
+    # dowolne bajty nie powodują wyjątku
     assert result.status in set(FileStatus)
 
 
 @settings(max_examples=MASK_EXAMPLES, deadline=None)
 @given(secret=st.text(min_size=5, max_size=80))
 def test_mask_never_reveals_tail(secret):
-    # Arrange: pomijamy zbieg okoliczności, gdy ogon jest fragmentem stałego szablonu maski
+    # pomijamy zbieg okoliczności, gdy ogon jest fragmentem stałego szablonu maski
     assume(secret[4:] not in f"{secret[:4]}…({len(secret)} znaków)")
     masked = mask_secret(secret)
     assert secret[4:] not in masked

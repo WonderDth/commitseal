@@ -69,7 +69,7 @@ def test_baseline_file_has_no_secret(rng, tmp_path):
     ids=["zly_json", "puste_uzasadnienie"],
 )
 def test_load_invalid_baseline_is_an_error(content, tmp_path):
-    # Arrange: zepsuty baseline to błąd (fail-closed), a nie pusty baseline
+    # zepsuty baseline to błąd (fail-closed), a nie pusty baseline
     path = tmp_path / "b.json"
     path.write_text(content, encoding="utf-8")
     with pytest.raises(BaselineError):
@@ -93,7 +93,7 @@ def test_state_transitions_st2_new_accept_without_reason_stays_new(rng):
 
 
 def test_state_transitions_st3_new_removed_disappears():
-    # Act / Assert: sekretu nie ma ani w kodzie, ani w baseline
+    # sekretu nie ma ani w kodzie, ani w baseline
     assert classify(Baseline(), set()) == {}
 
 
@@ -118,7 +118,7 @@ def test_state_transitions_st5_accepted_value_changed(rng):
 
 
 def test_state_transitions_st6_stale_secret_returns_accepted(rng):
-    # Arrange: ten sam sekret wraca w innym pliku, więc ma ten sam fingerprint
+    # ten sam sekret wraca w innym pliku, więc ma ten sam fingerprint
     key = fs.aws_access_key(rng)
     first = _finding(key)
     accepted = accept(Baseline(), [first], _fp(first), REASON, DAY)
@@ -127,7 +127,7 @@ def test_state_transitions_st6_stale_secret_returns_accepted(rng):
 
 
 def test_state_transitions_disallowed_accept_of_stale_entry(rng):
-    # Arrange: fingerprintu nie ma w bieżącym skanie
+    # fingerprintu nie ma w bieżącym skanie
     old = _finding(fs.aws_access_key(rng))
     accepted = accept(Baseline(), [old], _fp(old), REASON, DAY)
     with pytest.raises(BaselineError, match="nieznany"):

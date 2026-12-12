@@ -29,7 +29,7 @@ def test_high_entropy_token_is_reported(rng):
 
 def test_generic_value_is_not_reported_again_as_high_entropy(rng):
     token = fs.high_entropy_token(rng)
-    # Act / Assert: jeden sekret, jedno znalezisko
+    # jeden sekret, jedno znalezisko
     assert _ids(scan_text(f'secret = "{token}"')) == ["GENERIC_ASSIGNMENT"]
 
 
@@ -41,14 +41,14 @@ def test_ignore_marker_is_detected(rng):
 def test_finding_repr_does_not_leak_secret(rng):
     key = fs.aws_access_key(rng)
     (finding,) = scan_text(f"x = {key}")
-    # Act / Assert: R2, repr i maska nie zawierają ogona sekretu
+    # R2, repr i maska nie zawierają ogona sekretu
     assert key[4:] not in repr(finding)
     assert finding.masked == key[:4] + "…(20 znaków)"
 
 
 def test_private_key_block_reports_header_only(rng):
     findings = scan_text(fs.private_key_block(rng))
-    # Assert: D-01, linie base64 z treścią klucza nie są osobnymi znaleziskami
+    # D-01, linie base64 z treścią klucza nie są osobnymi znaleziskami
     assert _ids(findings) == ["PRIVATE_KEY"]
 
 
@@ -56,12 +56,12 @@ def test_detection_resumes_after_private_key_block(rng):
     token = fs.high_entropy_token(rng)
     text = fs.private_key_block(rng, lines=2) + f"\nvalue = {token}\n"
     findings = scan_text(text)
-    # Assert: linie 1 nagłówek, 2-3 treść, 4 stopka, 5 token
+    # linie 1 nagłówek, 2-3 treść, 4 stopka, 5 token
     assert [(f.rule_id, f.line) for f in findings] == [("PRIVATE_KEY", 1), ("HIGH_ENTROPY", 5)]
 
 
 def test_header_without_footer_does_not_hide_later_secrets(rng):
-    # Arrange: sam nagłówek, a potem zwykły kod
+    # sam nagłówek, a potem zwykły kod
     token = fs.high_entropy_token(rng)
     text = f"HEADER = '{fs.private_key_header()}'\nprint(HEADER)\nvalue = {token}\n"
     assert _ids(scan_text(text)) == ["PRIVATE_KEY", "HIGH_ENTROPY"]
@@ -102,7 +102,7 @@ def test_size_limit_boundary(size, expected_status, rng, tmp_path):
 def test_encodings_line_and_column(encode, expected_line, expected_column, rng):
     key = fs.aws_access_key(rng)
     result = scan_bytes(encode(key), "plik.txt")
-    # Assert: brak wyjątku i poprawna pozycja
+    # brak wyjątku i poprawna pozycja
     assert [(f.line, f.column, f.secret) for f in result.findings] == [
         (expected_line, expected_column, key)
     ]

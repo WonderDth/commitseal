@@ -39,7 +39,7 @@ def test_is_high_entropy_boundaries(entropy, length, expected):
 
 
 def test_fifteen_equal_chars_are_below_threshold():
-    # Arrange: 15 różnych znaków po równo daje około 3.907 bit/znak
+    # 15 różnych znaków po równo daje około 3.907 bit/znak
     text = FIFTEEN_CHARS * 2
     entropy = shannon_entropy(text)
     assert entropy == pytest.approx(math.log2(15))
@@ -47,8 +47,8 @@ def test_fifteen_equal_chars_are_below_threshold():
 
 
 def test_float_noise_on_boundary_is_rounded():
-    # Arrange: wartość „prawie 4.0” z błędem zaokrągleń float
+    # wartość „prawie 4.0” z błędem zaokrągleń float
     entropy = 4.0 - 1e-12
     result = is_high_entropy(entropy, 30)
-    # Assert: round(·, 6) traktuje ją jak 4.0
+    # round(·, 6) traktuje ją jak 4.0
     assert result is True

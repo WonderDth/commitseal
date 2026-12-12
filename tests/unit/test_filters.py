@@ -34,7 +34,7 @@ def test_high_entropy_exclusion_data_uri_line(rng):
 
 
 def test_word_metadata_is_not_a_data_uri(rng):
-    # Arrange: „metadata:” zawiera „data:”, ale nie jest data URI
+    # „metadata:” zawiera „data:”, ale nie jest data URI
     line = f"metadata: {fs.high_entropy_token(rng)}"
     assert contains_data_uri(line) is False
     assert "HIGH_ENTROPY" in _rule_ids(line)
@@ -45,13 +45,13 @@ def test_word_metadata_is_not_a_data_uri(rng):
     ["request_id={u}", "GET /api/orders/{u}/items", "https://github.com/org/repo/commit/{h}"],
 )
 def test_embedded_uuid_or_hex_is_not_reported(template, rng):
-    # Arrange: D-02, UUID albo hex sklejony z sąsiednimi znakami tokenu
+    # D-02, UUID albo hex sklejony z sąsiednimi znakami tokenu
     line = template.format(u=fs.uuid_string(rng), h=fs.hex_string(rng, 40))
     assert "HIGH_ENTROPY" not in _rule_ids(line)
 
 
 def test_secret_next_to_embedded_uuid_is_still_reported(rng):
-    # Arrange: wycięcie UUID nie może ukryć sąsiedniego sekretu
+    # wycięcie UUID nie może ukryć sąsiedniego sekretu
     token = fs.high_entropy_token(rng)
     line = f"path = {fs.uuid_string(rng)}/{token}"
     findings = [f for f in scan_text(line) if f.rule_id == "HIGH_ENTROPY"]
@@ -68,7 +68,7 @@ def test_secret_next_to_embedded_uuid_is_still_reported(rng):
     ],
 )
 def test_word_built_token_is_not_reported(token):
-    # Arrange: D-03, bez filtra te tokeny przekraczały próg entropii
+    # D-03, bez filtra te tokeny przekraczały próg entropii
     assert shannon_entropy(token) >= 4.0
     assert looks_like_words(token) is True
     assert "HIGH_ENTROPY" not in _rule_ids(f"value = {token}")
@@ -80,7 +80,7 @@ def test_word_built_token_is_not_reported(token):
     ids=["sr_4.0", "sr_4.5", "sr_5.0"],
 )
 def test_looks_like_words_boundary(token, expected):
-    # Act / Assert: średnia długość słowa 4,0 / 4,5 / 5,0 przy progu 4,5
+    # średnia długość słowa 4,0 / 4,5 / 5,0 przy progu 4,5
     assert looks_like_words(token) is expected
 
 

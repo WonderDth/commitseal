@@ -114,7 +114,7 @@ def test_json_output_keys_and_no_secret(workdir, rng):
 def test_too_large_file_is_reported_as_warning(workdir, rng):
     _write(workdir, "duzy.txt", f"key = {fs.aws_access_key(rng)}\n")
     result = run_cli(["scan", "duzy.txt"], environ={"COMMITSEAL_MAX_FILE_BYTES": "10"})
-    # Assert: R9, plik pominięty, ale nie po cichu
+    # R9, plik pominięty, ale nie po cichu
     assert "SKIPPED_TOO_LARGE" in result.out
     assert result.code == 0
 

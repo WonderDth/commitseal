@@ -10,7 +10,7 @@ from tests.helpers import fake_secrets as fs
 def test_mask_boundaries(length, visible_prefix, rng):
     secret = fs.random_password(rng, length)
     masked = mask_secret(secret)
-    # Assert: od 8 znaków widać tylko 4 pierwsze
+    # od 8 znaków widać tylko 4 pierwsze
     expected_prefix = secret[:4] if visible_prefix else ""
     assert masked == f"{expected_prefix}…({length} znaków)"
     assert secret[4:] not in masked

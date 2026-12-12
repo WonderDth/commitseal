@@ -28,20 +28,20 @@ def test_staged_file_with_aws_key_blocks(git_repo, run_cli, rng):
 
 
 def test_index_vs_working_tree_clean_index_dirty_disk(git_repo, run_cli, rng):
-    # Arrange: w indeksie czysta wersja, klucz dopisany tylko na dysku
+    # w indeksie czysta wersja, klucz dopisany tylko na dysku
     path = _write(git_repo, "app.py", "print('ok')\n")
     git(git_repo, "add", "app.py")
     path.write_text(f"print('ok')\nKEY = {fs.aws_access_key(rng)}\n", encoding="utf-8")
-    # Act / Assert: do commita trafi czysta wersja
+    # do commita trafi czysta wersja
     assert run_cli("scan", "--staged").code == 0
 
 
 def test_index_vs_working_tree(git_repo, run_cli, rng):
-    # Arrange: w indeksie wersja z kluczem, klucz usunięty tylko z dysku
+    # w indeksie wersja z kluczem, klucz usunięty tylko z dysku
     path = _write(git_repo, "app.py", f"KEY = {fs.aws_access_key(rng)}\n")
     git(git_repo, "add", "app.py")
     path.write_text("KEY = os.environ['KEY']\n", encoding="utf-8")
-    # Act / Assert: skan z dysku przepuściłby sekret, skan indeksu go blokuje
+    # skan z dysku przepuściłby sekret, skan indeksu go blokuje
     assert run_cli("scan", "--staged").code == 1
 
 

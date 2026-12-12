@@ -25,7 +25,7 @@ def _median_seconds(text, repeats=3):
 
 
 def test_long_random_line_under_1s(rng):
-    # Arrange: 200 000 losowych znaków w jednej linii
+    # 200 000 losowych znaków w jednej linii
     alphabet = string.ascii_letters + string.digits + " +/=_-.,;:'\"()[]{}"
     line = "".join(rng.choice(alphabet) for _ in range(LINE_LENGTH))
     elapsed = _median_seconds(line)
@@ -33,7 +33,7 @@ def test_long_random_line_under_1s(rng):
 
 
 def test_unclosed_password_line_under_1s():
-    # Arrange: brak zamykającego cudzysłowu to najgorszy przypadek dla GENERIC_ASSIGNMENT
+    # brak zamykającego cudzysłowu to najgorszy przypadek dla GENERIC_ASSIGNMENT
     line = 'password = "' + "a" * LINE_LENGTH
     elapsed = _median_seconds(line)
     assert elapsed <= TIME_LIMIT_S, f"{elapsed:.3f} s"
