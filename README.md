@@ -66,7 +66,7 @@ Na tej podstawie sformułowałem osiem wymagań:
 - REQ-05 (niezawodność): nietypowe dane nie powodują awarii, a każdy błąd kończy się kodem 2
 - REQ-06 (zdolność interakcji): sam komunikat wystarcza, żeby naprawić problem
 - REQ-07 (utrzymywalność): czysty i prosty kod oraz testy, które sprawdzają reguły biznesowe
-- REQ-08 (kompatybilność): Python 3.11+, Linux i macOS, pliki z CRLF, BOM i w kodowaniu cp1250
+- REQ-08 (kompatybilność): Python 3.11+, Linux, macOS i Windows, pliki z CRLF, BOM i w kodowaniu cp1250
 
 Najtrudniej było wyważyć wykrywalność i liczbę fałszywych alarmów, czyli ten sam dylemat co przy FAR
 i FRR. Przy nadmiarze alarmów programiści sięgają po `--no-verify`, dlatego blokują tylko precyzyjne reguły
@@ -91,7 +91,7 @@ a limit 1 s na linię odcina zawieszenie przez ReDoS. Dowody są w [docs/wyniki_
 | REQ-05 | 0 nieobsłużonych wyjątków w ≥ 1000 losowych przykładach; każdy błąd kończy się kodem 2 | 0 wyjątków w 1000 | PASS |
 | REQ-06 | komunikat zawiera `plik:linia:kolumna`, ID reguły, zamaskowany fragment i instrukcję | testy formatu przechodzą | PASS |
 | REQ-07 | Ruff bez błędów, złożoność ≤ 10, pokrycie gałęzi ≥ 85% | 0 błędów, 95% | PASS |
-| REQ-08 | Python 3.11+, Linux (CI) i macOS (lokalnie), CRLF/BOM/cp1250 | CI na Linuksie z Pythonem 3.11 i lokalnie macOS z 3.12 zielone; kodowania: tak | PASS |
+| REQ-08 | Python 3.11+, Linux i Windows (CI), macOS (lokalnie), CRLF/BOM/cp1250 | CI na Linuksie i Windows z Pythonem 3.11 oraz lokalnie macOS z 3.12 zielone; kodowania: tak | PASS |
 
 Pokrycie kodu traktuję tylko jako wskazówkę. To, że linia się wykonała, nie znaczy jeszcze, że test sprawdził
 wynik, dlatego reguły biznesowe sprawdzam osobno wartościami brzegowymi i tablicą decyzyjną.
@@ -127,7 +127,7 @@ logikę co hook, czyli jest redundancją bez różnorodności, jak w Ariane 5.
 ## 5. Plan testów
 
 Testami objąłem wszystkie moduły narzędzia i CLI. Poza zakresem zostawiłem skan historii Gita,
-weryfikację kluczy u dostawców, system Windows oraz badania z prawdziwymi użytkownikami.
+weryfikację kluczy u dostawców, ręczne użycie hooka w konsoli Windows oraz badania z prawdziwymi użytkownikami.
 
 Testy mają cztery poziomy. Są to testy jednostkowe, integracyjne z prawdziwym gitem w katalogu
 tymczasowym, systemowe (całe CLI i kody wyjścia) oraz jeden test E2E z prawdziwym `git commit` i hookiem.
