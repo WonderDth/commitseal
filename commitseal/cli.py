@@ -81,9 +81,17 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _parse(argv: Sequence[str] | None, ctx: Context) -> argparse.Namespace:
+    parser = build_parser()
     with redirect_stdout(ctx.out), redirect_stderr(ctx.err):
         try:
-            return build_parser().parse_args(argv)
+            args, extras = parser.parse_known_args(argv)
+            # argparse w Pythonie 3.11 (i starszym) nie przypisuje do `paths` ścieżek po opcji, np.
+            # `baseline accept FP --reason R app.py` (D-04), więc dopisujemy je ręcznie.
+            if extras and hasattr(args, "paths") and not any(e.startswith("-") for e in extras):
+                args.paths = [*args.paths, *extras]
+            elif extras:
+                parser.error(f"unrecognized arguments: {' '.join(extras)}")
+            return args
         except SystemExit as exc:
             raise _ParseExit(exc.code if isinstance(exc.code, int) else EXIT_ERROR) from exc
 

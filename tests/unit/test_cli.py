@@ -65,6 +65,20 @@ def test_exit_codes(content, argv, expected_code, workdir, rng):
     assert result.code == expected_code
 
 
+def test_paths_after_options_are_scanned(workdir, rng):
+    # D-04: ścieżka po opcji musi trafić do skanu także na Pythonie 3.11
+    _write(workdir, "czysty.py", "x = 1\n")
+    _write(workdir, "app.py", f"key = {fs.aws_access_key(rng)}\n")
+    result = run_cli(["scan", "czysty.py", "--strict", "app.py"])
+    assert result.code == 1
+    assert "app.py:1:7  [AWS_ACCESS_KEY]" in result.out
+
+
+def test_unknown_option_exit_code_2(workdir):
+    _write(workdir, "app.py", "x = 1\n")
+    assert run_cli(["scan", "app.py", "--nieznana-opcja"]).code == 2
+
+
 def test_internal_error_exit_code_2(workdir, monkeypatch, rng):
     # Arrange: wyjątek wewnętrzny, którego treść zawiera sekret
     key = fs.aws_access_key(rng)
