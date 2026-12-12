@@ -1,9 +1,7 @@
-Feature: Polityka CommitSeal — tablica decyzyjna F6
-  Werdykt zależy od typu reguły, wpisu w baseline, znacznika commitseal:ignore
-  w linii i opcji --strict. Każdy wiersz Examples to jeden wiersz tablicy TD1..TD7
-  (dla warunków „dowolny” wybrano jedną reprezentatywną wartość).
+Feature: Polityka CommitSeal
+  Werdykt zależy od typu reguły, wpisu w baseline, znacznika commitseal:ignore i opcji --strict.
 
-  Scenario Outline: Werdykt dla wiersza tablicy decyzyjnej <id>
+  Scenario Outline: Werdykt dla wiersza <id> tablicy decyzyjnej
     Given plik z sekretem typu "<typ>"
     And znacznik commitseal:ignore w linii: "<znacznik>"
     And sekret zaakceptowany w baseline: "<baseline>"
