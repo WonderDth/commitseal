@@ -151,7 +151,7 @@ def scan_line(
 def scan_text(
     text: str, path: str = DEFAULT_TEXT_PATH, settings: ScanSettings = DEFAULT_SETTINGS
 ) -> list[Finding]:
-    """Skanuje tekst. Linie dzielone po \\n (CRLF obsłużone), numeracja od 1, BOM pomijany."""
+    """Skanuje tekst linia po linii (numeracja od 1, CRLF i BOM obsłużone)."""
     if text.startswith(BOM):
         text = text[len(BOM):]
     findings: list[Finding] = []
@@ -169,8 +169,7 @@ def scan_text(
 
 
 def _is_pem_body(line: str) -> bool:
-    """Linia base64 bloku PEM albo jego stopka. Inna linia kończy blok (brak stopki
-    nie może wyłączyć skanu reszty pliku)."""
+    """Czy linia należy do treści bloku PEM albo jest jego stopką."""
     stripped = line.strip()
     return _PEM_BODY_LINE.fullmatch(stripped) is not None or stripped.startswith(PEM_END_MARK)
 
@@ -196,7 +195,7 @@ def scan_bytes(
 
 
 def scan_file(path: str | Path, settings: ScanSettings = DEFAULT_SETTINGS) -> ScanResult:
-    """Skanuje plik z dysku. Zbyt duży plik nie jest w ogóle wczytywany."""
+    """Skanuje plik z dysku; zbyt duży plik nie jest nawet wczytywany."""
     path = Path(path)
     if path.stat().st_size > settings.max_file_bytes:
         return ScanResult(str(path), FileStatus.SKIPPED_TOO_LARGE)

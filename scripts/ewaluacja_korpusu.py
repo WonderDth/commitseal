@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Ewaluacja jakości wykrywania na korpusie syntetycznym (REQ-01, REQ-02).
-
-Korpus jest generowany deterministycznie (seed 2026) z fałszywych sekretów budowanych
-w runtime (`tests/helpers/fake_secrets.py`), więc w repozytorium nie ma żadnego sekretu.
-
-Pozytywne (≥ 300): 5 reguł DOSTAWCA × 40 + 50 haseł w przypisaniach + 50 tokenów wysokiej entropii.
-Negatywne (≥ 800): 10 kategorii × 100.
-
-Użycie:
-    python scripts/ewaluacja_korpusu.py --stats                 # tylko skład korpusu
-    python scripts/ewaluacja_korpusu.py --output docs/wyniki_surowe/korpus_przebieg1.json
-    python scripts/ewaluacja_korpusu.py --check                 # kod 1, gdy KA niespełnione
-    python scripts/ewaluacja_korpusu.py --seed 2027             # korpus kontrolny (przeuczenie)
-
-W pliku wynikowym NIE ma pełnych sekretów: tylko postać zamaskowana i szablon linii.
-"""
+"""Ewaluacja wykrywania na syntetycznym korpusie (REQ-01, REQ-02), z zamaskowanymi sekretami."""
 
 import argparse
 import base64

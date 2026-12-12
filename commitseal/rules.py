@@ -1,8 +1,4 @@
-"""Reguły wykrywania sekretów, jedyne miejsce, w którym są zdefiniowane.
-
-Nowa reguła to jeden wpis w RULES (REQ-07). Wzorce są liniowe, bez zagnieżdżonych
-kwantyfikatorów, żeby uniknąć ReDoS (R5).
-"""
+"""Reguły wykrywania sekretów; nowa reguła to jeden wpis w RULES (REQ-07)."""
 
 import re
 from dataclasses import dataclass
@@ -27,6 +23,7 @@ class Rule:
     secret_group: int = 0
 
 
+# Wzorce są liniowe, bez zagnieżdżonych kwantyfikatorów, żeby uniknąć ReDoS (R5).
 RULES: tuple[Rule, ...] = (
     Rule(
         "AWS_ACCESS_KEY", RuleKind.VENDOR,

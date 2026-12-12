@@ -1,7 +1,4 @@
-"""BDD (pytest-bdd): tablica decyzyjna jako Scenario Outline, kroki wywołują prawdziwe CLI.
-
-Pakiet `pytest-bdd` jest opcjonalny (`requirements-optional.txt`); bez niego moduł jest pomijany.
-"""
+"""BDD: tablica decyzyjna jako Scenario Outline; bez pakietu pytest-bdd moduł jest pomijany."""
 
 import json
 import os

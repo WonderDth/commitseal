@@ -1,13 +1,10 @@
-"""Wykluczenia, które ograniczają fałszywe alarmy (ryzyko R3).
-
-Tokeny czysto szesnastkowe celowo nie są zgłaszane przez HIGH_ENTROPY: tracimy sekrety
-zapisane w hex, ale unikamy setek alarmów na git SHA i sha256.
-"""
+"""Wykluczenia, które ograniczają fałszywe alarmy (ryzyko R3)."""
 
 import re
 
 from commitseal.config import WORD_LIKE_MIN_AVG_PART
 
+# Czysty hex celowo pomijamy (git SHA, sha256), choć wtedy nie wykryjemy sekretu zapisanego w hex.
 _HEX = re.compile(r"[0-9a-fA-F]+")
 _UUID_PATTERN = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 _UUID = re.compile(_UUID_PATTERN)
@@ -39,10 +36,7 @@ def is_excluded_token(token: str) -> bool:
 
 
 def split_known_formats(token: str) -> list[tuple[int, str]]:
-    """Fragmenty tokenu po wycięciu osadzonych UUID i długich ciągów hex: [(przesunięcie, tekst)].
-
-    Separatory na krawędziach cięcia (/ = _ -) obcinamy, żeby „/items” nie było osobnym tokenem.
-    """
+    """Dzieli token na fragmenty (przesunięcie, tekst) po wycięciu osadzonych UUID i ciągów hex."""
     cuts = list(_EMBEDDED_FORMAT.finditer(token))
     if not cuts:
         return [(0, token)]
@@ -64,12 +58,8 @@ _WORD_PART = re.compile(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
 
 
 def looks_like_words(token: str) -> bool:
-    """Czy token jest zbudowany ze słów (camelCase, snake_case, segmenty URL lub ścieżki).
-
-    Losowy klucz ma litery w krótkich kawałkach, a identyfikator w długich słowach. Sama
-    entropia tego nie widzi: długi identyfikator ma H ≈ 4.0-4.4, stąd fałszywe alarmy (D-03).
-    Koszt: losowe sekrety z samych małych liter i cyfr bywają uznane za słowa.
-    """
+    """Czy token jest zbudowany ze słów (camelCase, snake_case, segmenty URL lub ścieżki)."""
+    # Losowy klucz ma litery w krótkich kawałkach, a identyfikator w długich słowach (D-03).
     parts = _WORD_PART.findall(token)
     if not parts:
         return False

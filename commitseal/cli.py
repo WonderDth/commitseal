@@ -122,7 +122,7 @@ def _all_findings(results: list[ScanResult]) -> list[Finding]:
 
 
 def format_finding(item: EvaluatedFinding) -> str:
-    """`ścieżka:linia:kolumna  [REGUŁA]  zamaskowany  → co zrobić` (REQ-06)."""
+    """Linia komunikatu ze ścieżką, pozycją, regułą, maską i instrukcją (REQ-06)."""
     f = item.finding
     return f"{f.path}:{f.line}:{f.column}  [{f.rule_id}]  {item.masked}  → {item.hint}"
 
@@ -251,7 +251,7 @@ def main(
     stderr: TextIO | None = None,
     today: date | None = None,
 ) -> int:
-    """Punkt wejścia CLI. Każdy błąd → kod 2 (fail-closed: hook blokuje commit)."""
+    """Punkt wejścia CLI; każdy błąd kończy się kodem 2, więc hook blokuje commit."""
     ctx = Context(
         environ=os.environ if environ is None else environ,
         runner=runner or gitio.default_runner,

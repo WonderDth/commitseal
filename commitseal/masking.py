@@ -7,12 +7,8 @@ ELLIPSIS = "…"
 
 
 def mask_secret(secret: str, rule_id: str | None = None) -> str:
-    """Zwraca bezpieczną reprezentację sekretu.
-
-    - klucz prywatny: sam nagłówek PEM (dopasowanie reguły i tak obejmuje tylko nagłówek),
-    - długość ≥ 8: pierwsze 4 znaki + „…(N znaków)”,
-    - długość < 8: „…(N znaków)”.
-    """
+    """Zwraca sekret z widocznymi co najwyżej 4 pierwszymi znakami i długością."""
+    # Dla klucza prywatnego dopasowanie reguły obejmuje tylko nagłówek PEM.
     if rule_id == PRIVATE_KEY_RULE:
         return secret
     length = len(secret)

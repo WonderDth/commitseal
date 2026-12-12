@@ -1,4 +1,4 @@
-"""Reguły wykrywania (TC-01, TC-03). Klucze to fałszywki budowane w runtime."""
+"""Reguły wykrywania (TC-01, TC-03)."""
 
 import pytest
 

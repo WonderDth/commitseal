@@ -1,7 +1,4 @@
-"""CLI jako system: kody wyjścia, format, JSON, konfiguracja, Mock gita, baseline.
-
-Przypadki TC-10 i TC-11.
-"""
+"""CLI jako system: kody wyjścia, format, JSON, konfiguracja, Mock gita, baseline (TC-10, TC-11)."""
 
 import io
 import json

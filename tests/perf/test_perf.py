@@ -1,8 +1,4 @@
-"""Testy wydajności i ReDoS dla REQ-04, ryzyko R5.
-
-Marker `perf`: nie działają w CI, bo czasy na współdzielonych runnerach są niestabilne.
-Każdy pomiar to mediana z 3 powtórzeń.
-"""
+"""Testy wydajności i ReDoS (REQ-04), tylko lokalnie, bo czasy w CI są niestabilne."""
 
 import statistics
 import string
@@ -19,6 +15,7 @@ TIME_LIMIT_S = 1.0
 
 
 def _median_seconds(text, repeats=3):
+    # mediana z 3 pomiarów, żeby jednorazowe zakłócenie nie psuło wyniku
     timings = []
     for _ in range(repeats):
         start = time.perf_counter()

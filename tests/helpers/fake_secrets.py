@@ -1,9 +1,4 @@
-"""Generator FAŁSZYWYCH sekretów do testów i korpusu.
-
-Wszystkie wartości są budowane w runtime (prefiks + losowe znaki z `random.Random(seed)`).
-W repozytorium nie ma żadnego dosłownego sekretu, więc GitHub push protection nie blokuje
-pushu, a CommitSeal skanuje własne repo na czysto (dogfooding, ryzyko R11).
-"""
+"""Fałszywe sekrety budowane w runtime, żeby w repozytorium nie było prawdziwych kluczy."""
 
 import base64
 import random
@@ -75,7 +70,7 @@ def private_key_block(rng: random.Random, kind: str = "RSA ", lines: int = 3) ->
 
 
 def high_entropy_token(rng: random.Random, length: int = HIGH_ENTROPY_LEN) -> str:
-    """Token z `length` RÓŻNYMI znakami alfanumerycznymi → entropia dokładnie log2(length)."""
+    """Token z `length` różnymi znakami, więc jego entropia to dokładnie log2(length)."""
     return "".join(rng.sample(ALNUM, length))
 
 

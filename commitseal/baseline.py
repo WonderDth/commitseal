@@ -1,7 +1,4 @@
-"""Baseline, czyli świadomie zaakceptowane wyjątki.
-
-W pliku zapisujemy tylko fingerprint, nigdy sam sekret (ryzyko R10).
-"""
+"""Baseline z wyjątkami; w pliku zapisujemy tylko fingerprint, nigdy sam sekret (R10)."""
 
 import hashlib
 import json
@@ -53,7 +50,7 @@ class Baseline:
 
 
 def fingerprint(rule_id: str, secret: str) -> str:
-    """sha256("<rule_id>:<sekret>") → pierwsze 16 znaków hex."""
+    """Pierwsze 16 znaków hex z sha256 napisu „<rule_id>:<sekret>”."""
     digest = hashlib.sha256(f"{rule_id}:{secret}".encode()).hexdigest()
     return digest[:FINGERPRINT_LENGTH]
 
@@ -65,7 +62,7 @@ def accept(
     reason: str | None,
     today: date,
 ) -> Baseline:
-    """Przejście NOWE → ZAAKCEPTOWANE; bez uzasadnienia lub dla nieznanego fingerprintu odmowa."""
+    """Akceptuje znalezisko albo odmawia, gdy brak uzasadnienia lub fingerprint jest nieznany."""
     if reason is None or not reason.strip():
         raise BaselineError("wymagane uzasadnienie wyjątku: --reason \"…\"")
     match = next((f for f in findings if fingerprint(f.rule_id, f.secret) == target), None)
@@ -109,7 +106,7 @@ def _parse_entry(raw: object) -> BaselineEntry:
 
 
 def load_baseline(path: str | Path) -> Baseline:
-    """Wczytuje baseline. Brak pliku = pusty baseline; zepsuty plik = błąd (fail-closed)."""
+    """Wczytuje baseline; brak pliku daje pusty baseline, a zepsuty plik błąd (fail-closed)."""
     path = Path(path)
     if not path.exists():
         return Baseline()

@@ -21,12 +21,10 @@ SEVERITY = {RuleKind.VENDOR: "HIGH", RuleKind.GENERIC: "MEDIUM"}
 
 
 def decide(kind: RuleKind, in_baseline: bool, has_marker: bool, strict: bool) -> Verdict:
-    """Tablica decyzyjna TD1..TD7.
-
-    Znacznik inline nie działa dla kluczy dostawców (TD2), bo za łatwo go nadużyć.
-    """
+    """Werdykt według tablicy decyzyjnej TD1..TD7."""
     if in_baseline:                      # TD3, TD7
         return Verdict.IGNORE
+    # TD2: znacznik inline nie wycisza klucza dostawcy, bo za łatwo go nadużyć.
     if kind is RuleKind.VENDOR:          # TD1, TD2
         return Verdict.BLOCK
     if has_marker:                       # TD6

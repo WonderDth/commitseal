@@ -1,9 +1,4 @@
-"""Komunikacja z Gitem przez wstrzykiwany runner, który testy podmieniają na Mock.
-
-Zawsze lista argumentów, nigdy `shell=True`. Treść plików czytamy z indeksu
-(`git show :ścieżka`), a nie z dysku, bo inaczej sekret dodany do indeksu i usunięty
-z working tree przeszedłby przez hook (ryzyko R4).
-"""
+"""Komunikacja z Gitem przez wstrzykiwany runner, który w testach zastępuje Mock."""
 
 import stat
 # Bandit B404/B603/B607 przejrzane ręcznie: wyłącznie lista argumentów (nigdy shell=True),
@@ -26,7 +21,7 @@ EXECUTABLE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 
 
 def default_runner(args: list[str]) -> bytes:
-    """Uruchamia `git <args>` i zwraca stdout; niezerowy kod → GitError."""
+    """Uruchamia `git <args>` i zwraca stdout, a przy niezerowym kodzie rzuca GitError."""
     completed = subprocess.run(  # nosec B603 B607
         ["git", *args], capture_output=True, check=False
     )
@@ -37,7 +32,7 @@ def default_runner(args: list[str]) -> bytes:
 
 
 def run_git(args: Sequence[str], runner: GitRunner) -> bytes:
-    """Wywołuje runner; brak programu git → GitNotFoundError."""
+    """Wywołuje runner i zamienia brak programu git na GitNotFoundError."""
     try:
         return runner(list(args))
     except FileNotFoundError as exc:
@@ -54,7 +49,8 @@ def list_staged_paths(runner: GitRunner = default_runner) -> list[str]:
 
 
 def read_staged(path: str, runner: GitRunner = default_runner) -> bytes:
-    """Treść pliku z indeksu Git (to, co naprawdę trafi do commita)."""
+    """Treść pliku z indeksu Git, czyli to, co naprawdę trafi do commita."""
+    # Z dysku nie czytamy: sekret usunięty tylko z working tree przeszedłby przez hook (R4).
     return run_git(["show", f":{path}"], runner)
 
 
@@ -65,7 +61,7 @@ def hooks_dir(runner: GitRunner = default_runner) -> Path:
 
 
 def install_pre_commit_hook(runner: GitRunner = default_runner, force: bool = False) -> Path:
-    """Tworzy hook pre-commit. Istniejącego hooka nie nadpisuje bez `force`."""
+    """Tworzy hook pre-commit, ale istniejącego nie nadpisuje bez `force`."""
     hook = hooks_dir(runner) / HOOK_NAME
     if hook.exists() and not force:
         raise HookExistsError(

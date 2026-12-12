@@ -21,7 +21,7 @@ MASK_VISIBLE_CHARS = 4
 MASK_MIN_LENGTH_TO_REVEAL = 8    # krótsze sekrety: zero widocznych znaków
 
 # Pliki
-BINARY_SNIFF_BYTES = 8192        # NUL w indeksach 0..8191 → plik binarny
+BINARY_SNIFF_BYTES = 8192        # NUL w indeksach 0..8191 oznacza plik binarny
 MAX_FILE_BYTES = 1_048_576       # 1 MiB; większe pliki pomijane z ostrzeżeniem
 SKIPPED_DIRS = frozenset(
     {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
@@ -68,10 +68,7 @@ def _positive_int(name: str, raw: str) -> int:
 
 
 def load_settings(environ: Mapping[str, str]) -> ScanSettings:
-    """Ustawienia ze zmiennych środowiskowych.
-
-    Niepoprawna wartość → ConfigError (kod 2), a NIE cichy powrót do domyślnej (fail-closed).
-    """
+    """Czyta ustawienia ze środowiska; zła wartość daje ConfigError, a nie wartość domyślną."""
     threshold = ENTROPY_THRESHOLD
     max_bytes = MAX_FILE_BYTES
     if ENV_ENTROPY_THRESHOLD in environ:

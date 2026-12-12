@@ -1,4 +1,4 @@
-"""Wyjątki narzędzia. Każdy z nich kończy CLI kodem 2 (fail-closed)."""
+"""Wyjątki narzędzia; każdy kończy CLI kodem 2 (fail-closed)."""
 
 
 class CommitSealError(Exception):
