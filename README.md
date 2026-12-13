@@ -13,6 +13,7 @@ python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-optional.txt
 python -m pytest -q
 python -m commitseal scan .
+python -m commitseal install-hook
 ```
 
 Na Windows (PowerShell) potrzebny jest Python 3.11+ i zainstalowany git:
@@ -23,6 +24,7 @@ py -m venv .venv
 py -m pip install -r requirements.txt -r requirements-optional.txt
 py -m pytest -q
 py -m commitseal scan .
+py -m commitseal install-hook
 ```
 
 W CI na Windows z Pythonem 3.11 przechodzą wszystkie testy z zestawu CI (pierwszy przebieg wykrył błąd
@@ -41,7 +43,7 @@ oraz pipeline CI. Skan przebiega tak:
 
 - Hook `pre-commit` czyta pliki z indeksu Git (`git show :ścieżka`), bo inaczej sekret usunięty tylko
   z dysku trafiłby do commita.
-- Pliki binarne i większe niż 1 MiB są pomijane z ostrzeżeniem.
+- Pliki binarne są pomijane (widać je w podsumowaniu), a pliki większe niż 1 MiB pomijane z ostrzeżeniem.
 - Każdą linię sprawdza siedem reguł: pięć dla dostawców (AWS, GitHub, Slack, Stripe, klucz PEM) i dwie
   ogólne, czyli przypisanie hasła i ciąg o wysokiej entropii Shannona.
 - Klucz dostawcy blokuje commit, a reguły ogólne domyślnie tylko ostrzegają (z opcją `--strict` też
@@ -49,6 +51,8 @@ oraz pipeline CI. Skan przebiega tak:
 - Znaleziska są wypisywane z zamaskowanym sekretem (np. `AKIA…(20 znaków)`) i podpowiedzią, co zrobić.
 - Kod wyjścia 0 oznacza brak znalezisk albo same ostrzeżenia, 1 zablokowany commit, a 2 błąd narzędzia.
   Narzędzie działa w trybie fail-closed, więc każdy błąd też blokuje commit.
+
+Narzędzie ma cztery komendy: `scan`, `baseline accept`, `baseline audit` i `install-hook`.
 
 ## 2. Wymagania jakościowe
 
@@ -81,7 +85,8 @@ Norma ISO/IEC 25023 podaje miary, a progi ustaliłem sam. Recall to TP/(TP+FN), 
 sekretów, a FPR to FP/(FP+TN), czyli odsetek fałszywych alarmów. Dla kluczy dostawców wymagam 100%, bo ich
 format jest ścisły i każde przeoczenie oznacza błąd reguły. Dla całości wystarczy 95%, bo reguły ogólne są
 heurystyką. Próg 2% FPR przyjąłem jako założenie, przy którym ostrzeżenia nie zniechęcają jeszcze do hooka,
-a limit 1 s na linię odcina zawieszenie przez ReDoS. Dowody są w [docs/wyniki_surowe/](docs/wyniki_surowe/).
+a limit 1 s na linię odcina zawieszenie przez ReDoS. Dowody są w [docs/wyniki_surowe/](docs/wyniki_surowe/),
+a REQ-08 potwierdzają przebiegi [GitHub Actions](https://github.com/WonderDth/commitseal/actions).
 
 | Wymaganie | Kryterium akceptacji | Wynik | Status |
 |---|---|---|---|
