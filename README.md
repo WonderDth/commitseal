@@ -9,7 +9,8 @@ Wymagania, ryzyka i plan testów napisałem przed kodem. Przypadki testowe są w
 Uruchomienie (Python 3.11 lub nowszy):
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-optional.txt
 python -m pytest -q
 python -m commitseal scan .
 ```
@@ -19,7 +20,7 @@ Na Windows (PowerShell) potrzebny jest Python 3.11+ i zainstalowany git:
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
+py -m pip install -r requirements.txt -r requirements-optional.txt
 py -m pytest -q
 py -m commitseal scan .
 ```
@@ -154,7 +155,7 @@ sprawdza też krótki scenariusz BDD. 12 najważniejszych przypadków opisałem 
 Testy zaczynam, gdy wymagania i plan są zatwierdzone, a kończę, gdy każde kryterium akceptacji ma ocenę
 z dowodem, testy są zielone i nie ma otwartych defektów krytycznych. Decyzja GO wymaga zaliczenia wymagań
 o najwyższym priorytecie (REQ-01, 02, 03, 05). Jako regresję uruchamiam pełny zestaw testów przed każdym
-commitem i w CI (`.github/workflows/tests.yml`: Linux z Pythonem 3.11). Testów wydajności nie ma w CI, bo
+commitem i w CI (`.github/workflows/tests.yml`: Linux i Windows z Pythonem 3.11). Testów wydajności nie ma w CI, bo
 czasy na współdzielonych runnerach skaczą i testy byłyby flaky.
 
 ## 6. Realizacja i wyniki testów
@@ -183,7 +184,7 @@ Podczas pracy trafiłem na cztery prawdziwe defekty i wszystkie poprawiłem:
 Szczegóły i hashe commitów są w [docs/dziennik_defektow.md](docs/dziennik_defektow.md).
 
 Decyzja to GO. Wszystkie kryteria akceptacji są spełnione i nie ma otwartych defektów, a REQ-08 potwierdził
-zielony przebieg CI na Linuksie z Pythonem 3.11 (lokalnie testuję na macOS z Pythonem 3.12).
+zielony przebieg CI na Linuksie i Windows z Pythonem 3.11 (lokalnie testuję na macOS z Pythonem 3.12).
 
 ## 7. Wnioski
 
