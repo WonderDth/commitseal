@@ -37,7 +37,7 @@ jobs:
       - name: Ewaluacja korpusu (REQ-01, REQ-02)
         run: python scripts/ewaluacja_korpusu.py --check
 
-  # Windows jest poza zakresem projektu, ale testy uruchamiamy też tutaj.
+  # Testy uruchamiamy też na Windows (REQ-08).
   windows:
     runs-on: windows-latest
 

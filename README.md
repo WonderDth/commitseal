@@ -4,7 +4,7 @@ Projekt zaliczeniowy z przedmiotu Zarządzanie jakością (Uniwersytet Łódzki,
 Wymagania, ryzyka i plan testów napisałem przed kodem. Przypadki testowe są w
 [docs/przypadki_testowe.md](docs/przypadki_testowe.md), dziennik defektów w
 [docs/dziennik_defektow.md](docs/dziennik_defektow.md), surowe wyniki pomiarów w
-[docs/wyniki_surowe/](docs/wyniki_surowe/), a krótka mapa testów w [TESTY_PRZEWODNIK_PL.md](TESTY_PRZEWODNIK_PL.md).
+[docs/wyniki_surowe/](docs/wyniki_surowe/), a krótka mapa testów w [TESTY_PRZEWODNIK.md](TESTY_PRZEWODNIK.md).
 
 Uruchomienie (Python 3.11 lub nowszy):
 
